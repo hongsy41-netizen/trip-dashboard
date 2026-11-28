@@ -121,7 +121,13 @@ export function FoodSection({ guide }: { guide: FoodGuide }) {
               active={active}
               view={view}
               onSelect={(id) => setActive(id)}
-              onViewChange={(next) => setView(next)}
+              onViewChange={(next) => {
+                setView(next);
+                if (next === "near") {
+                  const current = guide.spots.find((spot) => spot.id === active);
+                  if (current?.area === "downtown") setActive(null);
+                }
+              }}
             />
           </div>
           <p className="border-t border-line px-3.5 py-2 text-[11px] leading-relaxed text-slate-500">

@@ -209,7 +209,10 @@ export function FoodMap({
     const marker = active ? markersRef.current.get(active) : null;
     if (!map) return;
 
-    if (!marker) {
+    const spot = active ? guide.spots.find((item) => item.id === active) : null;
+    const hiddenHere = !spot || (view === "near" && spot.area === "downtown");
+
+    if (!marker || hiddenHere) {
       map.closePopup();
       fitRef.current?.(view);
       return;
@@ -217,7 +220,7 @@ export function FoodMap({
 
     map.flyTo(marker.getLatLng(), 16, { duration: 0.6 });
     marker.openPopup();
-  }, [active, ready, view]);
+  }, [active, ready, view, guide]);
 
   return (
     <div>

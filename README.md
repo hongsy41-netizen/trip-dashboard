@@ -5,7 +5,7 @@ Next.js(App Router) 정적 export 결과물을 GitHub Pages에 배포합니다.
 
 - 대시보드: `/`
 - 출장 목록: `/trips`
-- 출장 상세: `/trips/<slug>` (러닝 코스 지도·고저도 포함)
+- 출장 상세: `/trips/<slug>` (러닝 코스 지도·고저도·맛집 지도 포함)
 
 ## 로컬 실행
 
@@ -70,8 +70,30 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
                 closed, route: [lat, lng][], legs[], elevation[], elevationGain,
                 elevationMin, elevationMax }],
   },
+  food: {                       // 선택 항목
+    hotel: { name, coords }, summary, tips[], source,
+    spots: [{ id, no, name, nameLocal, cuisine, area: "hotel" | "wanda" |
+              "software" | "downtown", areaLabel, addressLocal?, coords,
+              walkMin, driveMin, distanceLabel, price, rating?, hours?,
+              menus: [{ ko, local? }], tags[], note, mapQuery, approx? }],
+  },
 }
 ```
+
+### 맛집 지도
+
+- 지도: `components/food-map.tsx` (Leaflet + Esri Light Gray, 클라이언트 전용).
+  호텔(🏨)과 식당 번호 마커를 찍고, 이동권(`area`)에 따라 마커 색을 나눕니다
+  (도보권 주황 · 완다플라자 초록 · 소프트웨어파크 파랑 · 시내 빨강).
+- 기본 화면은 호텔 주변(`area !== "downtown"`)만 보여 주고, `시내까지 전체`를
+  누르면 시내 맛집까지 포함해 다시 맞춤합니다.
+- 카드(`components/food-section.tsx`)를 누르면 해당 마커로 확대되며 팝업에
+  대표 메뉴·1인 가격이 열립니다.
+- **좌표 주의**: 高德·구글 등 중국 지도 좌표는 GCJ-02라서 Esri/OSM(WGS-84)
+  타일 위에 그대로 찍으면 약 500m 밀립니다. `food.spots[].coords`는 WGS-84로
+  변환한 값을 넣습니다(변환 스크립트: WGS↔GCJ 표준식). 러닝 코스의
+  `hotel.coords`(31.4905/120.3635)는 변환 전 값이라 맛집 지도의 호텔 좌표와
+  약 500m 차이가 있습니다.
 
 ### 러닝 코스 지도
 
@@ -102,6 +124,8 @@ components/
   weather-icon.tsx         날씨 아이콘
   run-course-map.tsx       러닝 코스 지도 (Leaflet, 클라이언트)
   running-section.tsx      러닝 섹션 (코스 선택 상태 공유)
+  food-map.tsx             맛집 지도 (Leaflet, 클라이언트)
+  food-section.tsx         맛집 섹션 (지도 + 메뉴/가격 카드)
   elevation-profile.tsx    고저도 SVG 차트
 lib/trips.ts               출장 데이터 + 타입
 scripts/deploy.ps1         gh-pages 배포 스크립트 (Windows)
