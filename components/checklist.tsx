@@ -6,10 +6,10 @@ import type { ChecklistCategory, ChecklistItem } from "@/lib/trips";
 const CATEGORIES: ChecklistCategory[] = ["서류", "장비", "건강", "업무"];
 
 const CATEGORY_HINT: Record<ChecklistCategory, string> = {
-  서류: "여권·비자·예약",
+  서류: "여권·입국카드·예약",
   장비: "노트북·어댑터",
   건강: "마스크·상비약",
-  업무: "자료·결제·통신",
+  업무: "결제·통신·자료",
 };
 
 function useChecklist(slug: string) {
@@ -72,7 +72,7 @@ export function Checklist({
     <div>
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-2">
-          <span className="font-mono text-2xl font-semibold text-white">
+          <span className="font-mono text-2xl font-semibold text-slate-900">
             {doneCount}
           </span>
           <span className="text-sm text-slate-500">/ {items.length}</span>
@@ -80,13 +80,13 @@ export function Checklist({
         <button
           type="button"
           onClick={reset}
-          className="rounded-lg border border-line px-2.5 py-1 text-[11px] text-slate-400 transition-colors hover:border-white/20 hover:text-white"
+          className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
         >
           초기화
         </button>
       </div>
 
-      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/6">
+      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70">
         <div
           className="h-full rounded-full bg-gradient-to-r from-mint to-sky transition-all duration-300"
           style={{ width: `${ready ? percent : 0}%` }}
@@ -101,7 +101,7 @@ export function Checklist({
           return (
             <div key={category}>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-white">{category}</h3>
+                <h3 className="text-sm font-semibold text-slate-900">{category}</h3>
                 <span className="text-[11px] text-slate-500">
                   {CATEGORY_HINT[category]}
                 </span>
@@ -111,7 +111,7 @@ export function Checklist({
                   const isChecked = Boolean(checked[item.id]);
                   return (
                     <li key={item.id}>
-                      <label className="group flex cursor-pointer items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-white/4">
+                      <label className="group flex cursor-pointer items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-slate-900/4">
                         <input
                           type="checkbox"
                           checked={isChecked}
@@ -122,8 +122,8 @@ export function Checklist({
                           aria-hidden="true"
                           className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition-colors ${
                             isChecked
-                              ? "border-mint bg-mint text-base"
-                              : "border-white/20 bg-transparent group-hover:border-white/40"
+                              ? "border-mint bg-mint text-white"
+                              : "border-slate-300 bg-white group-hover:border-slate-400"
                           }`}
                         >
                           {isChecked ? (
@@ -144,8 +144,8 @@ export function Checklist({
                           <span
                             className={`block text-sm transition-colors ${
                               isChecked
-                                ? "text-slate-500 line-through"
-                                : "text-slate-200"
+                                ? "text-slate-400 line-through"
+                                : "text-slate-700"
                             }`}
                           >
                             {item.label}
@@ -187,18 +187,18 @@ export function ChecklistProgress({
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between">
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-slate-600">
           준비물{" "}
-          <span className="font-mono font-semibold text-white">
+          <span className="font-mono font-semibold text-slate-900">
             {ready ? doneCount : 0}
           </span>
-          <span className="text-slate-600"> / {items.length}</span>
+          <span className="text-slate-400"> / {items.length}</span>
         </p>
         <span className="font-mono text-xs text-mint">
           {ready ? percent : 0}%
         </span>
       </div>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/6">
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70">
         <div
           className="h-full rounded-full bg-gradient-to-r from-mint to-sky transition-all duration-300"
           style={{ width: `${ready ? percent : 0}%` }}

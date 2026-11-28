@@ -13,19 +13,19 @@ export default function TripsPage() {
     <main className="mx-auto w-full max-w-6xl px-5 pb-10 pt-8 sm:px-8 sm:pt-12">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mint/80">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mint">
             Trips
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
             출장 목록
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400">
+          <p className="mt-1.5 text-sm text-slate-600">
             총 {trips.length}건 · 최신순
           </p>
         </div>
         <Link
           href="/"
-          className="rounded-lg border border-line px-3 py-1.5 text-sm text-slate-400 transition-colors hover:border-white/20 hover:text-white"
+          className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
         >
           ← 대시보드
         </Link>
@@ -38,7 +38,7 @@ export default function TripsPage() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-semibold text-white">
+                    <h2 className="text-lg font-semibold text-slate-900">
                       {trip.destinationKo}
                       <span className="ml-2 text-sm font-normal text-slate-500">
                         {trip.destinationLocal}
@@ -50,7 +50,7 @@ export default function TripsPage() {
                     <Badge tone="neutral">{trip.country}</Badge>
                   </div>
 
-                  <p className="mt-2 text-sm text-slate-300">{trip.purpose}</p>
+                  <p className="mt-2 text-sm text-slate-700">{trip.purpose}</p>
                   <p className="mt-1.5 font-mono text-xs text-slate-500">
                     {formatRange(trip.startDate, trip.endDate)}
                   </p>
@@ -78,8 +78,8 @@ export default function TripsPage() {
       </div>
 
       <p className="mt-6 text-xs text-slate-500">
-        새 출장을 추가하려면 <code className="text-slate-400">lib/trips.ts</code>의{" "}
-        <code className="text-slate-400">trips</code> 배열에 항목을 추가하면 목록과
+        새 출장을 추가하려면 <code className="text-slate-600">lib/trips.ts</code>의{" "}
+        <code className="text-slate-600">trips</code> 배열에 항목을 추가하면 목록과
         상세 페이지가 자동으로 생성됩니다.
       </p>
     </main>

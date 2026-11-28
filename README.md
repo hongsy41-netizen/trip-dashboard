@@ -5,7 +5,7 @@ Next.js(App Router) 정적 export 결과물을 GitHub Pages에 배포합니다.
 
 - 대시보드: `/`
 - 출장 목록: `/trips`
-- 출장 상세: `/trips/<slug>`
+- 출장 상세: `/trips/<slug>` (러닝 코스 지도·고저도 포함)
 
 ## 로컬 실행
 
@@ -24,11 +24,20 @@ GitHub Pages **gh-pages 브랜치** 배포를 사용합니다 (Actions 불필요
 
 배포는 로컬에서 빌드한 뒤 `gh-pages` 브랜치로 push 합니다:
 
+```bash
+# Linux/macOS
+BASE_PATH=/trip-dashboard npm run build
+cd out && git init -b gh-pages && git add -A && git commit -m "deploy" \
+  && git remote add origin https://github.com/hongsy41-netizen/trip-dashboard.git \
+  && git push -f origin gh-pages
+```
+
 ```powershell
+# Windows
 powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 ```
 
-스크립트가 `BASE_PATH=/trip-dashboard`로 빌드하고 `out/`을 `gh-pages`에 올립니다.
+`BASE_PATH=/trip-dashboard`로 빌드해 `out/`을 `gh-pages`에 올립니다.
 로컬 개발(`npm run dev`)에서는 `BASE_PATH`가 비어 있어 루트 경로로 동작합니다.
 
 > 참고: GitHub Actions로 전환하려면 `docs/deploy-actions.yml.example`을
@@ -46,17 +55,33 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
   destinationKo: "우시",
   destinationLocal: "无锡",
   startDate: "2026-11-29",
-  endDate: undefined,          // 미정이면 생략
+  endDate: "2026-12-02",       // 미정이면 생략
   status: "upcoming",
   purpose: "...",
   weather: { headline, source, days[], alerts[] },
-  places: [{ role: "hotel" | "partner" | "airport" | "station", ... }],
+  places: [{ role: "hotel" | "partner" | "airport" | "station" | "food", ... }],
   timeline: [{ date, label, draft?, items[] }],
   checklist: [{ id, label, detail?, category: "서류" | "장비" | "건강" | "업무" }],
   notes: [{ title, icon, items[] }],
   links: [{ label, href, note? }],
+  running: {                    // 선택 항목
+    hotel: { name, coords }, sunrise, summary, tips[],
+    courses: [{ id, label, name, nameLocal?, color, distance, access, note,
+                closed, route: [lat, lng][], legs[], elevation[], elevationGain,
+                elevationMin, elevationMax }],
+  },
 }
 ```
+
+### 러닝 코스 지도
+
+- 지도: Leaflet + CARTO 라이트 타일(`light_all`)을 `components/run-course-map.tsx`에서
+  클라이언트 전용으로 초기화합니다(정적 export에서는 `window` 접근을 피하려고
+  `useEffect` 안에서 동적 import).
+- 코스는 `route` 좌표 배열로 폴리곤을 그리고, `legs`(km별 동선)로 출발/반환/복귀
+  마커와 진행 방향 화살표를 배치합니다.
+- 고저도: `components/elevation-profile.tsx`의 SVG 차트. `elevation`은 0~10km를
+  0.1km 간격으로 표본한 **추정** 고도(m)이며 실제 측량값이 아닙니다.
 
 ## 구조
 
@@ -64,32 +89,36 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 app/
   page.tsx                 대시보드 (다음 출장 요약)
   trips/page.tsx           출장 목록
-  trips/[slug]/page.tsx    출장 상세
+  trips/[slug]/page.tsx    출장 상세 (항공·날씨·위치·맛집·러닝·일정·체크리스트)
 components/
   ui.tsx                   Card / SectionTitle / Badge / Stat
   countdown.tsx            D-day 계산 (클라이언트)
   checklist.tsx            체크리스트 + localStorage 저장
   weather-icon.tsx         날씨 아이콘
+  run-course-map.tsx       러닝 코스 지도 (Leaflet, 클라이언트)
+  running-section.tsx      러닝 섹션 (코스 선택 상태 공유)
+  elevation-profile.tsx    고저도 SVG 차트
 lib/trips.ts               출장 데이터 + 타입
-scripts/deploy.ps1         gh-pages 배포 스크립트
+scripts/deploy.ps1         gh-pages 배포 스크립트 (Windows)
 docs/deploy-actions.yml.example  Actions 방식으로 전환할 때 참고
-private/details.md         실제 숙소·협력사 정보 (gitignore, 커밋 금지)
+private/details.md         실제 방문처·연락처 정보 (gitignore, 커밋 금지)
 ```
 
 ## 공개 범위
 
-이 저장소는 **public** 입니다. 따라서 `lib/trips.ts`에는 마스킹된 값만 넣습니다.
+이 저장소는 **public** 입니다. 따라서 `lib/trips.ts`에는 공개해도 되는 값만 넣습니다.
 
-| 항목 | 공개 값 (trips.ts) | 실제 값 (private/details.md) |
+| 항목 | 공개 여부 | 비고 |
 |---|---|---|
-| 숙소 | `숙소 (신우구 비즈니스 호텔)` | 호텔명·주소·전화 |
-| 협력사 | `고객사 A · 우시 R&D센터` | 회사명·법인명·주소·전화 |
-| 항공편명 | `MU ****` | MU2990 / MU2989 |
-| 상대사 재무 | (없음) | 매출·상장 정보 |
+| 투숙 호텔·주소 | 공개 | 사용자가 직접 지정한 출장 숙소 |
+| 항공편명 | 공개 | MU2990 / MU2989 |
+| 방문 고객사 | 비공개 | `고객사 A`로 표기, 상호·주소·연락처는 `private/details.md` |
+| 여권번호·전화번호·계좌·자택 주소 | **절대 비공개** | 어떤 파일에도 커밋 금지 |
 
 `private/` 디렉터리는 `.gitignore`로 제외되어 있습니다.
 
 ## 참고
 
 - 체크리스트 상태는 브라우저 localStorage에만 저장됩니다(서버 전송 없음).
-- 날씨는 현지 공식 발표(우시시 기상대) 기준이며 수시로 변동될 수 있습니다.
+- 날씨는 Apple Weather 예보(Apple Weatherkit 자료 표기) 기준이며 수시로 변동될 수 있습니다.
+- 지도 타일: © OpenStreetMap contributors, © CARTO. 러닝 코스 경로·고저도는 추정치입니다.

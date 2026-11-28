@@ -9,7 +9,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-2xl border border-line bg-panel/70 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset] backdrop-blur-sm ${className}`}
+      className={`rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgba(15,23,42,0.04),0_18px_36px_-28px_rgba(15,23,42,0.35)] ${className}`}
     >
       {children}
     </section>
@@ -31,11 +31,11 @@ export function SectionTitle({
     <div className={`flex items-end justify-between gap-4 ${className}`}>
       <div>
         {eyebrow ? (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mint/80">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mint">
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="mt-1 text-lg font-semibold tracking-tight text-white">
+        <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">
           {title}
         </h2>
       </div>
@@ -47,11 +47,11 @@ export function SectionTitle({
 type BadgeTone = "mint" | "sky" | "amber" | "rose" | "neutral";
 
 const badgeTones: Record<BadgeTone, string> = {
-  mint: "border-mint/30 bg-mint/10 text-mint",
-  sky: "border-sky/30 bg-sky/10 text-sky",
-  amber: "border-amber/30 bg-amber/10 text-amber",
-  rose: "border-rose/30 bg-rose/10 text-rose",
-  neutral: "border-white/10 bg-white/5 text-slate-300",
+  mint: "border-mint/25 bg-mint/10 text-mint",
+  sky: "border-sky/25 bg-sky/10 text-sky",
+  amber: "border-amber/25 bg-amber/10 text-amber",
+  rose: "border-rose/25 bg-rose/10 text-rose",
+  neutral: "border-slate-200 bg-slate-100 text-slate-600",
 };
 
 export function Badge({
@@ -82,11 +82,11 @@ export function Stat({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-panel-2/60 px-3.5 py-3">
+    <div className="rounded-xl border border-line bg-panel-2 px-3.5 py-3">
       <p className="text-[11px] uppercase tracking-wider text-slate-500">
         {label}
       </p>
-      <p className="mt-1 font-mono text-sm font-semibold text-white">{value}</p>
+      <p className="mt-1 font-mono text-sm font-semibold text-slate-900">{value}</p>
       {hint ? <p className="mt-0.5 text-[11px] text-slate-500">{hint}</p> : null}
     </div>
   );
