@@ -295,7 +295,8 @@ export function RunCourseMap({
     const entries = layersRef.current;
     const steps = stepsRef.current;
     const stepLayer = stepLayerRef.current;
-    if (!entries || !steps || !stepLayer) return;
+    const map = mapRef.current;
+    if (!entries || !steps || !stepLayer || !map) return;
 
     entries.forEach((entry, id) => {
       const isActive = id === active;
@@ -314,7 +315,7 @@ export function RunCourseMap({
       const activeSteps = steps.steps.get(active) ?? [];
       activeSteps.forEach((marker) => marker.addTo(stepLayer));
       fitCourseRef.current?.(active);
-      entries.get(active)?.marker.openPopup();
+      map.closePopup();
     } else {
       fitAllRef.current?.();
     }
