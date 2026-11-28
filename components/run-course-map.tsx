@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
-import type { LayerGroup, Map as LeafletMap, Marker, Polygon } from "leaflet";
+import type { LayerGroup, Map as LeafletMap, Marker, Polyline } from "leaflet";
 import type { RunCourse, RunningPlan } from "@/lib/trips";
 
-type CourseLayer = { polygon: Polygon; marker: Marker; bounds: ReturnType<Polygon["getBounds"]> };
+type CourseLayer = { polygon: Polyline; marker: Marker; bounds: ReturnType<Polyline["getBounds"]> };
 
 function popupHtml(
   eyebrow: string,
@@ -165,13 +165,12 @@ export function RunCourseMap({
       const stepStore = new Map<string, Marker[]>();
 
       plan.courses.forEach((course) => {
-        const polygon = L.polygon(course.route, {
+        const polygon = L.polyline(course.route, {
           color: course.color,
           weight: 4,
           opacity: 0.55,
-          fillColor: course.color,
-          fillOpacity: 0.06,
           lineJoin: "round",
+          lineCap: "round",
         }).addTo(map);
 
         const markerPoint = pointAtFraction(course.route, 0.22).point;
@@ -302,8 +301,7 @@ export function RunCourseMap({
       const isActive = id === active;
       entry.polygon.setStyle({
         weight: active === null ? 4 : isActive ? 7 : 3,
-        opacity: active === null ? 0.55 : isActive ? 1 : 0.3,
-        fillOpacity: active === null ? 0.06 : isActive ? 0.16 : 0.03,
+        opacity: active === null ? 0.6 : isActive ? 1 : 0.32,
       });
       if (isActive) {
         entry.polygon.bringToFront();
