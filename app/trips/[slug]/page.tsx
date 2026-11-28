@@ -6,6 +6,7 @@ import { WeatherIcon } from "@/components/weather-icon";
 import { Countdown } from "@/components/countdown";
 import { Checklist } from "@/components/checklist";
 import { RunningSection } from "@/components/running-section";
+import { FoodSection } from "@/components/food-section";
 import {
   formatKoreanDate,
   formatRange,
@@ -357,18 +358,25 @@ export default async function TripDetailPage({
       </div>
 
       {/* Food */}
-      {foods.length ? (
-        <div className="mt-5">
+      {trip.food ? (
+        <div className="mt-5" id="food">
           <SectionTitle
             eyebrow="Food"
-            title="호텔 근처 맛집"
+            title={`호텔 근처 맛집 ${trip.food.spots.length}곳`}
             className="px-1"
             right={
               <span className="text-[11px] text-slate-500">
-                풀만 우시 뉴 레이크 기준
+                풀만 우시 뉴 레이크 기준 · 지도 · 메뉴 · 1인 가격
               </span>
             }
           />
+          <div className="mt-3">
+            <FoodSection guide={trip.food} />
+          </div>
+        </div>
+      ) : foods.length ? (
+        <div className="mt-5">
+          <SectionTitle eyebrow="Food" title="호텔 근처 맛집" className="px-1" />
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {foods.map((place) => (
               <PlaceCard key={place.name} place={place} />

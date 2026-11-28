@@ -118,6 +118,46 @@ export type RunningPlan = {
   courses: RunCourse[];
 };
 
+export type FoodArea = "hotel" | "wanda" | "software" | "downtown";
+
+export type FoodMenu = {
+  ko: string;
+  local?: string;
+};
+
+export type FoodSpot = {
+  id: string;
+  no: number;
+  name: string;
+  nameLocal: string;
+  cuisine: string;
+  area: FoodArea;
+  areaLabel: string;
+  addressLocal?: string;
+  /** WGS-84 [lat, lon] — Esri/OSM 타일 기준으로 변환한 좌표 */
+  coords: [number, number];
+  walkMin: number | null;
+  driveMin: number | null;
+  distanceLabel: string;
+  price: string;
+  rating?: string;
+  hours?: string;
+  menus: FoodMenu[];
+  tags: string[];
+  note: string;
+  mapQuery: string;
+  /** 좌표·영업 정보가 추정치인 경우 true */
+  approx?: boolean;
+};
+
+export type FoodGuide = {
+  hotel: { name: string; coords: [number, number] };
+  summary: string;
+  tips: string[];
+  source: string;
+  spots: FoodSpot[];
+};
+
 export type Trip = {
   slug: string;
   destinationKo: string;
@@ -143,6 +183,7 @@ export type Trip = {
   notes: NoteGroup[];
   links: TripLink[];
   running?: RunningPlan;
+  food?: FoodGuide;
 };
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -310,46 +351,6 @@ export const trips: Trip[] = [
         distance: "숙소에서 4.5km / 차 5분",
         note: "지하철 3호선 환승 · 상하이/난징 방면 고속철",
         mapQuery: "无锡新区站",
-      },
-      {
-        role: "food",
-        name: "Le Chinois · Duleli",
-        distance: "호텔 3층",
-        note: "장쑤·광둥 요리 · 프라이빗룸 23실 — 첫날 저녁이나 고객사 접대 자리에 가장 무난",
-        mapQuery: "Le Chinois Duleli Pullman Wuxi New Lake",
-      },
-      {
-        role: "food",
-        name: "Linghu Grant Restaurant",
-        addressLocal: "菱湖大道 和风路 101号",
-        distance: "차 3분 · 약 1km",
-        note: "소프트웨어파크 쪽 깔끔한 중식당 — 점심 미팅 장소로도 좋음",
-        mapQuery: "Linghu Grant Restaurant Wuxi",
-      },
-      {
-        role: "food",
-        name: "광지 교자",
-        nameLocal: "匡记饺子 新区店",
-        distance: "도보 10분대 · 약 700m",
-        note: "만두·면으로 가볍게 한 끼 — 도착일 저녁 후보",
-        mapQuery: "匡记饺子 新区店 无锡",
-      },
-      {
-        role: "food",
-        name: "Master Xiong Lobster",
-        addressLocal: "净慧东路 1-9号",
-        distance: "도보 8~10분 · 약 600m",
-        note: "저녁에 마라롱샤·꼬치에 맥주 한잔",
-        mapQuery: "净慧东路 1-9号 无锡",
-      },
-      {
-        role: "food",
-        name: "희성원",
-        nameLocal: "熙盛源",
-        address: "84 Jian Kang Lu, Chongan District, Wuxi",
-        distance: "시내권 · 택시 20분",
-        note: "우시 명물 샤오룽바오·완탕 노포 · 09:00~22:00",
-        mapQuery: "熙盛源 无锡 健康路",
       },
     ],
     timeline: [
@@ -713,12 +714,15 @@ export const trips: Trip[] = [
         title: "맛집",
         icon: "🍜",
         items: [
-          "호텔 3층 Le Chinois·Duleli — 장쑤·광둥 요리, 프라이빗룸 23실",
-          "도보 10분 광지 교자(匡记饺子 新区店) — 만두·면 가성비",
-          "도보 8~10분 Master Xiong Lobster(净慧东路 1-9号) — 마라롱샤·꼬치",
-          "차 3분 Linghu Grant Restaurant(菱湖大道 和风路 101号) — 깔끔한 중식",
-          "시내 희성원(熙盛源) — 샤오룽바오·완탕 노포, 09:00~22:00",
-          "신후로·신후난제 일대에 마라 훠궈(家香城门口重庆火锅)·양갈비 전골(春伟羊蝎子火锅) 밀집",
+          "호텔 3층 Le Chinois·Duleli — 장쑤·광둥 요리, 프라이빗룸 23실 · 접대·첫날 저녁",
+          "완다플라자(震泽路33号) 4층 — 샤오차이위안·따위 훠궈·쿠이리, 도보 9~10분",
+          "도보 10분 안 — 광지 교자(匡记饺子, 만두)·Master Xiong Lobster(롱샤·꼬치)",
+          "차 3분 — 류양허 찜요리(浏阳河蒸菜, 소프트웨어파크)·Linghu Grant(점심 미팅)",
+          "시내 희성원(熙盛源, 健康路84号) — 샤오룽바오·완탕 노포, 09:00~22:00, 택시 25분",
+          "지도·대표 메뉴·1인 가격은 위 '호텔 근처 맛집 10곳' 섹션 참고",
+          "신후로·신후난제 일대에 마라 훠궈·양갈비 전골 밀집 — 차로 5분",
+          "웨이팅 긴 곳은 大众点评 앱 排号(원격 줄서기)를 걸고 이동",
+          "결제는 알리페이·위챗페이 — 현금 사용처가 거의 없음",
         ],
       },
       {
@@ -1320,6 +1324,261 @@ export const trips: Trip[] = [
             [31.489824, 120.360954], [31.490124, 120.362125], [31.490198, 120.362412],
             [31.490212, 120.362464], [31.490479, 120.363373], [31.490512, 120.363496],
           ],
+        },
+      ],
+    },
+    food: {
+      hotel: { name: "풀만 우시 뉴 레이크", coords: [31.49262, 120.35842] },
+      summary:
+        "풀만 우시 뉴 레이크에서 도보 15분·차 6분 안에 열 곳이 모입니다. 완다플라자(震泽路33号) 4층에는 샤오차이위안·따위 훠궈·쿠이리가 나란히 있어 한 건물에서 취향대로 고를 수 있고, 호텔 3층 Le Chinois는 접대용, 700m 안의 만두·찜·롱샤는 혼자 가볍게 먹기 좋습니다. 시내 희성원은 택시로 25분 걸리지만 우시 샤오룽바오의 기준점입니다.",
+      tips: [
+        "접대·첫날 저녁은 호텔 3층 Le Chinois — 프라이빗룸 23실, 1인 ¥200~350 예산으로 잡기",
+        "웨이팅이 긴 小菜园·大渝는 大众点评 앱에서 원격 줄서기(排号)를 걸어 두면 기다리는 시간이 줄어듭니다",
+        "4인 이상 회식은 완다플라자 4층 — 小菜园(안휘 가정식) · 大渝(훠궈) · 奎梨(한식 고기) 중에서 고르기",
+        "혼밥·가벼운 저녁은 匡记饺子(만두)·浏阳河蒸菜(찜 백반) — 1인 ¥25~50으로 끝납니다",
+        "熙盛源은 09:00~22:00 — 12/01 오후 시내 일정과 묶어 낮에 들르는 편이 좋습니다",
+        "매운맛이 부담되면 大渝·椒香은 鸳鸯锅(마라·백탕 반반)나 微辣(약간 매움)로 주문",
+      ],
+      source:
+        "가격·평점은 大众点评·高德地图 2026-11-28 조회 값입니다. 좌표는 OpenStreetMap/Esri(WGS-84) 기준으로 변환해 지도에 올렸고, 추정 좌표는 카드에 표시했습니다. 영업시간·가격은 매장 사정에 따라 달라질 수 있습니다.",
+      spots: [
+        {
+          id: "le-chinois",
+          no: 1,
+          name: "Le Chinois · Duleli",
+          nameLocal: "水润轩中餐厅 · 雅澜西餐厅",
+          cuisine: "장쑤·광둥 요리",
+          area: "hotel",
+          areaLabel: "호텔 3층",
+          addressLocal: "和风路30号 无锡新湖铂尔曼大酒店 3층",
+          coords: [31.49262, 120.35842],
+          walkMin: 0,
+          driveMin: 0,
+          distanceLabel: "호텔 3층 · 엘리베이터로 바로",
+          price: "1인 ¥200~350 · 단품 ¥28~",
+          menus: [
+            { ko: "우시 갈비조림", local: "无锡酱排骨" },
+            { ko: "백어 찜", local: "清蒸白鱼" },
+            { ko: "게살 샤오룽바오", local: "蟹粉小笼" },
+          ],
+          tags: ["접대", "회식", "첫날 저녁"],
+          note: "프라이빗룸 23실. 고객사 접대나 첫날 저녁처럼 실패하면 안 되는 자리에 가장 무난합니다. 단품·야식 메뉴는 ¥28부터.",
+          mapQuery: "Pullman Wuxi New Lake 水润轩",
+        },
+        {
+          id: "linghu-grant",
+          no: 2,
+          name: "Linghu Grant Restaurant",
+          nameLocal: "菱湖大道 和风路 101号",
+          cuisine: "깔끔한 중식·런치",
+          area: "software",
+          areaLabel: "소프트웨어파크 방면",
+          addressLocal: "菱湖大道 和风路 101号",
+          coords: [31.49349, 120.36941],
+          walkMin: 13,
+          driveMin: 3,
+          distanceLabel: "도보 13분 · 차 3분 (1.0km)",
+          price: "1인 ¥100~150",
+          menus: [
+            { ko: "비즈니스 런치 세트", local: "商务套餐" },
+            { ko: "생선 찜", local: "清蒸鱼" },
+            { ko: "제철 볶음", local: "时令小炒" },
+          ],
+          tags: ["점심 미팅", "회식"],
+          note: "상대측과 점심을 먹을 때 이동이 짧습니다. 11/30 점심 후보.",
+          mapQuery: "Linghu Grant Restaurant Wuxi 和风路101号",
+          approx: true,
+        },
+        {
+          id: "kuangji",
+          no: 3,
+          name: "광지 교자",
+          nameLocal: "匡记饺子 新区店",
+          cuisine: "만두·동북요리",
+          area: "hotel",
+          areaLabel: "호텔 남쪽",
+          coords: [31.4893, 120.36432],
+          walkMin: 9,
+          driveMin: 3,
+          distanceLabel: "도보 9분 · 670m",
+          price: "1인 ¥25~40",
+          menus: [
+            { ko: "돼지고기 배추만두", local: "猪肉白菜饺子" },
+            { ko: "탕수육", local: "锅包肉" },
+            { ko: "고기 국수", local: "打卤面" },
+          ],
+          tags: ["혼밥", "가벼운 저녁", "도착일 저녁"],
+          note: "도착일 저녁 후보. 만두 한 접시에 국수면 1인 ¥40 안쪽으로 해결됩니다. 지점이 여럿이라 高德에서 '匡记饺子 新区店'으로 한 번 더 확인하세요.",
+          mapQuery: "匡记饺子 新区店 无锡",
+          approx: true,
+        },
+        {
+          id: "master-xiong",
+          no: 4,
+          name: "Master Xiong Lobster",
+          nameLocal: "熊先生龙虾 · 净慧东路 1-9号",
+          cuisine: "마라롱샤·꼬치·맥주",
+          area: "hotel",
+          areaLabel: "호텔 남동쪽",
+          addressLocal: "净慧东路 1-9号",
+          coords: [31.4896, 120.36382],
+          walkMin: 8,
+          driveMin: 3,
+          distanceLabel: "도보 8분 · 610m",
+          price: "1인 ¥90~130",
+          menus: [
+            { ko: "마라 랑샤", local: "麻辣小龙虾" },
+            { ko: "꼬치구이", local: "烤串" },
+            { ko: "생맥주", local: "冰啤酒" },
+          ],
+          tags: ["저녁 술자리", "동료와"],
+          note: "랑샤 철(여름)엔 웨이팅이 깁니다. 12월엔 꼬치·해산물 볶음 위주 — 저녁에 동료와 맥주 한잔.",
+          mapQuery: "净慧东路 1-9号 无锡",
+          approx: true,
+        },
+        {
+          id: "xishengyuan",
+          no: 5,
+          name: "희성원",
+          nameLocal: "熙盛源 (健康路店)",
+          cuisine: "샤오룽바오·완탕 노포",
+          area: "downtown",
+          areaLabel: "시내 健康路",
+          addressLocal: "健康路 84号 (近学前街)",
+          coords: [31.57841, 120.2964],
+          walkMin: null,
+          driveMin: 25,
+          distanceLabel: "택시 25분 · 11.2km",
+          price: "1인 ¥24~45",
+          rating: "4.8",
+          hours: "09:00~22:00",
+          menus: [
+            { ko: "우시 샤오룽바오 (10개 ¥25)", local: "无锡小笼" },
+            { ko: "새우 완탕", local: "开洋馄饨" },
+            { ko: "매운 홍탕 완탕", local: "红汤辣馄饨" },
+          ],
+          tags: ["시내", "현지 노포", "점심"],
+          note: "우시 사람들이 줄 서는 노포. 2025년 3월 健康路 원위치로 돌아와 다시 붐빕니다. 12/01 오후 시내 일정과 묶으면 동선이 좋습니다.",
+          mapQuery: "熙盛源 健康路店 无锡",
+        },
+        {
+          id: "xiaocaiyuan",
+          no: 6,
+          name: "샤오차이위안",
+          nameLocal: "小菜园新徽菜 · 新吴万达店",
+          cuisine: "안후이 가정식",
+          area: "wanda",
+          areaLabel: "완다플라자",
+          addressLocal: "震泽路33号 万达广场",
+          coords: [31.4867, 120.36102],
+          walkMin: 9,
+          driveMin: 3,
+          distanceLabel: "도보 9분 · 700m",
+          price: "1인 ¥67",
+          rating: "4.6",
+          menus: [
+            { ko: "돌판 마늘새우", local: "石板蒜蓉虾" },
+            { ko: "뚝배기 토종닭", local: "地锅本仔鸡" },
+            { ko: "소고기 숙주볶음", local: "小炒黄牛肉" },
+          ],
+          tags: ["회식", "저녁", "가성비"],
+          note: "新吴区 안후이 요리 판매 1위. 자극적이지 않아 여러 명이 먹기 좋고 4인 이상이면 1인 ¥60 안쪽. 웨이팅이 길어 大众点评 排号를 권장합니다.",
+          mapQuery: "小菜园新徽菜 新吴万达店 无锡",
+        },
+        {
+          id: "dayu",
+          no: 7,
+          name: "따위 훠궈",
+          nameLocal: "大渝火锅 · 新吴万达店 F4",
+          cuisine: "쓰촨·충칭 훠궈",
+          area: "wanda",
+          areaLabel: "완다플라자 4층",
+          addressLocal: "震泽路33号 万达广场 F4",
+          coords: [31.48673, 120.36094],
+          walkMin: 9,
+          driveMin: 3,
+          distanceLabel: "도보 9분 · 700m",
+          price: "1인 ¥110~130",
+          menus: [
+            { ko: "소 천엽", local: "毛肚" },
+            { ko: "마라·백탕 반반", local: "鸳鸯锅" },
+            { ko: "새우 완자", local: "虾滑" },
+          ],
+          tags: ["회식", "저녁"],
+          note: "매장이 깨끗하고 응대가 좋아 처음 가는 팀 회식에 무난합니다. 毛肚는 15초만 데쳐야 합니다. 전화 0510-8378-5777.",
+          mapQuery: "大渝火锅 无锡新吴万达店",
+        },
+        {
+          id: "kuili",
+          no: 8,
+          name: "쿠이리",
+          nameLocal: "奎梨 · 新吴万达广场店",
+          cuisine: "한식 바비큐",
+          area: "wanda",
+          areaLabel: "완다플라자 4층",
+          addressLocal: "震泽路33号 万达广场 4F 4061",
+          coords: [31.4865, 120.36122],
+          walkMin: 10,
+          driveMin: 3,
+          distanceLabel: "도보 10분 · 730m",
+          price: "1인 ¥84",
+          rating: "4.0",
+          hours: "11:00~14:00 · 16:30~21:00",
+          menus: [
+            { ko: "깻잎 소고기무침", local: "紫苏鲜拌嫩牛肉" },
+            { ko: "두툼 삼겹살", local: "散养365天厚切五花肉" },
+            { ko: "매운 닭발", local: "辣鸡爪" },
+          ],
+          tags: ["중식이 물릴 때", "회식"],
+          note: "3일 연속 중식이 부담스러울 때. 밑반찬·김치가 나오고 상추·깻잎에 싸 먹습니다. 전화 +86 189-5249-6308.",
+          mapQuery: "奎梨 无锡新吴万达广场店",
+        },
+        {
+          id: "liuyanghe",
+          no: 9,
+          name: "류양허 찜요리",
+          nameLocal: "浏阳河蒸菜 · 国家软件园",
+          cuisine: "후난식 찜 백반",
+          area: "software",
+          areaLabel: "소프트웨어파크 射手座",
+          addressLocal: "震泽路18号 无锡(国家)软件园 射手座",
+          coords: [31.49173, 120.36989],
+          walkMin: 14,
+          driveMin: 3,
+          distanceLabel: "도보 14분 · 차 3분 (1.1km)",
+          price: "1인 ¥35~50",
+          menus: [
+            { ko: "고추 생선찜", local: "剁椒鱼头" },
+            { ko: "훈제 육류 찜", local: "蒸腊味" },
+            { ko: "모듬 찜반찬", local: "小碗蒸菜" },
+          ],
+          tags: ["혼밥", "가벼운 저녁", "점심"],
+          note: "기름기 적고 담백해 3일차 점심에 좋습니다. 반찬을 조금씩 골라 담는 小碗 스타일 — 1인 ¥40 안쪽.",
+          mapQuery: "浏阳河蒸菜 无锡 震泽路18号",
+        },
+        {
+          id: "jiaoxiang",
+          no: 10,
+          name: "자오샹 충칭 훠궈",
+          nameLocal: "椒香城门口重庆老火锅",
+          cuisine: "충칭 마라 훠궈",
+          area: "software",
+          areaLabel: "호텔 동쪽 2km",
+          addressLocal: "新吴区 震泽路 동쪽 (高德 확인 권장)",
+          coords: [31.48998, 120.37891],
+          walkMin: 25,
+          driveMin: 6,
+          distanceLabel: "차 6분 · 1.9km",
+          price: "1인 ¥100~120",
+          menus: [
+            { ko: "소 천엽", local: "毛肚" },
+            { ko: "생고기 슬라이스", local: "鲜切牛肉" },
+            { ko: "충칭 소기름 육수", local: "牛油锅底" },
+          ],
+          tags: ["저녁", "매운맛"],
+          note: "현지인 비중이 높은 충칭 스타일. 맵기가 세니 微辣로 시작하세요. 출발 전 高德에서 영업 여부를 확인하는 편이 안전합니다.",
+          mapQuery: "椒香城门口重庆老火锅 无锡",
+          approx: true,
         },
       ],
     },
