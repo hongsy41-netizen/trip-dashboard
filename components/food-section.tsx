@@ -137,7 +137,8 @@ export function FoodSection({ guide }: { guide: FoodGuide }) {
           <p className="border-t border-line px-3.5 py-2 text-[11px] leading-relaxed text-slate-500">
             마커나 카드를 누르면 해당 식당이 확대되고 팝업에 대표 메뉴·1인 가격이
             열립니다. 색은 이동권(🟠 도보권 · 🟢 완다플라자 · 🔵 소프트웨어파크 · 🔴
-            시내)을 뜻하고, 기본 화면은 호텔 주변 {nearCount}곳만 보여 줍니다.
+            시내)을 뜻하고, 기본 화면은 호텔 주변 {nearCount}곳만 보여 줍니다. 1번
+            Le Chinois는 호텔 3층이라 🏨와 같은 자리에 있습니다.
           </p>
         </Card>
 
