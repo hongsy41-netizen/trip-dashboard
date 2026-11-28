@@ -97,18 +97,23 @@ function FoodCard({
 export function FoodSection({ guide }: { guide: FoodGuide }) {
   const [active, setActive] = useState<string | null>(null);
   const [view, setView] = useState<"near" | "all">("near");
+  // 보기 전환·선택 해제 때 지도를 다시 만들어 현재 보기에 맞춰 맞춤
+  const [epoch, setEpoch] = useState(0);
 
   const nearCount = guide.spots.filter((spot) => spot.area !== "downtown").length;
   const walking = guide.spots.filter((spot) => (spot.walkMin ?? 99) <= 15).length;
 
   function select(spot: FoodSpot, scroll = true) {
     setActive(spot.id);
-    if (spot.area === "downtown") setView("all");
-    if (scroll) {
-      document
-        .getElementById("food-map")
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    if (spot.area === "downtown" && view !== "all") setView("all");
+    document
+      .getElementById("food-map")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function deselect() {
+    setActive(null);
+    setEpoch((value) => value + 1);
   }
 
   return (
@@ -117,16 +122,15 @@ export function FoodSection({ guide }: { guide: FoodGuide }) {
         <Card className="overflow-hidden">
           <div id="food-map">
             <FoodMap
+              key={`${view}-${epoch}`}
               guide={guide}
               active={active}
               view={view}
-              onSelect={(id) => setActive(id)}
+              onSelect={(id) => (id ? setActive(id) : deselect())}
               onViewChange={(next) => {
                 setView(next);
-                if (next === "near") {
-                  const current = guide.spots.find((spot) => spot.id === active);
-                  if (current?.area === "downtown") setActive(null);
-                }
+                setActive(null);
+                setEpoch((value) => value + 1);
               }}
             />
           </div>

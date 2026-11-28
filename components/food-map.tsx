@@ -77,6 +77,11 @@ export function FoodMap({
   const fitRef = useRef<((mode: "near" | "all") => void) | null>(null);
   const [ready, setReady] = useState(false);
 
+  // 보기 전환은 부모가 view를 바꾸고 지도를 새로 만들어 해당 보기에 맞춤
+  function changeView(next: "near" | "all") {
+    onViewChange(next);
+  }
+
   useEffect(() => {
     let cancelled = false;
     const holder = holderRef.current;
@@ -199,7 +204,10 @@ export function FoodMap({
       markers.get(spot.id)?.addTo(layer);
     });
 
-    if (!active) fitRef.current?.(view);
+    if (!active) {
+      map.stop();
+      fitRef.current?.(view);
+    }
   }, [view, ready, guide, active]);
 
   // 선택한 맛집으로 이동
@@ -214,6 +222,7 @@ export function FoodMap({
 
     if (!marker || hiddenHere) {
       map.closePopup();
+      map.stop();
       fitRef.current?.(view);
       return;
     }
@@ -224,8 +233,7 @@ export function FoodMap({
 
   return (
     <div>
-      <div className="relative">
-        <div
+      <div className="relative">        <div
           ref={holderRef}
           className="h-[340px] w-full bg-panel-2 sm:h-[430px]"
           role="img"
@@ -241,7 +249,7 @@ export function FoodMap({
       <div className="flex flex-wrap items-center gap-2 border-t border-line px-3.5 py-3">
         <button
           type="button"
-          onClick={() => onViewChange("near")}
+          onClick={() => changeView("near")}
           className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
             view === "near"
               ? "border-slate-900 bg-slate-900 text-white"
@@ -252,7 +260,7 @@ export function FoodMap({
         </button>
         <button
           type="button"
-          onClick={() => onViewChange("all")}
+          onClick={() => changeView("all")}
           className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
             view === "all"
               ? "border-slate-900 bg-slate-900 text-white"
