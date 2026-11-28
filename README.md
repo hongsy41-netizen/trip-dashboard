@@ -75,14 +75,18 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 
 ### 러닝 코스 지도
 
-- 지도: Leaflet + CARTO 라이트 타일(`light_all`)을 `components/run-course-map.tsx`에서
-  클라이언트 전용으로 초기화합니다(정적 export에서는 `window` 접근을 피하려고
-  `useEffect` 안에서 동적 import).
+- 지도: Leaflet + Esri World Light Gray Base/Reference 타일을
+  `components/run-course-map.tsx`에서 클라이언트 전용으로 초기화합니다(정적 export에서는
+  `window` 접근을 피하려고 `useEffect` 안에서 동적 import).
+- 다섯 코스 모두 호텔(풀만 우시 뉴 레이크, 31.4905/120.3635)에서 출발해 호텔로
+  돌아오는 왕복·순환형입니다. ②~④는 호텔에서 4~5km를 이어 달려 공원 수변 步道로
+  들어가는 구조라, 지도에도 선이 호텔에서 뻗어 나갔다 돌아옵니다.
 - 코스 `route` 좌표는 OpenStreetMap 보행 라우팅(Valhalla `pedestrian`)으로 실제 보도·
   공원 길을 따라 추출했습니다(공개 OSRM 데모 서버는 `driving` 프로필만 제공).
   `legs`(km별 동선)로 출발/반환/복귀 마커와 진행 방향 화살표를 배치합니다.
-- 고저도: `components/elevation-profile.tsx`의 SVG 차트. `elevation`은 0~10km를
-  0.1km 간격으로 표본한 **추정** 고도(m)이며 실제 측량값이 아닙니다.
+- 고저도: `components/elevation-profile.tsx`의 SVG 차트. `elevation`은 코스 선을
+  0.1km 간격으로 표본해 Open-Meteo 30m DEM 표고를 읽고 스무딩한 참고값(m)이며
+  실제 측량값은 아닙니다.
 
 ## 구조
 

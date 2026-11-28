@@ -211,8 +211,7 @@ export default function Home() {
                     새벽 10km 러닝 코스 {upcoming.running.courses.length}곳
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    호텔 앞 2.5km 순환부터 타이후 레인보우 트랙까지 — 동선·고저도
-                    지도
+                    호텔 문 앞 출발·도착 5곳 — 동선·고저도 지도
                   </p>
                 </div>
               </div>

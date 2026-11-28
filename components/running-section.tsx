@@ -85,10 +85,11 @@ export function RunningSection({ plan }: { plan: RunningPlan }) {
             />
           </div>
           <p className="border-t border-line px-3.5 py-2 text-[11px] leading-relaxed text-slate-500">
-            코스 경로는 OpenStreetMap 보행 라우팅(Valhalla pedestrian)으로 실제
-            보도·공원 길을 따라 그린 선입니다. 마커나 경로를 누르면 중국어
-            명칭·거리·특징이 열리고, 번호를 고르면 해당 코스가 확대되며 출발·복귀,
-            반환점과 진행 방향 화살표가 표시됩니다.
+            다섯 코스 모두 풀만 우시 뉴 레이크(🏨)에서 출발해 호텔로 돌아오는
+            선입니다. 경로는 OpenStreetMap 보행 라우팅(Valhalla pedestrian)으로
+            실제 보도·공원 길을 따라 그렸고, 마커나 경로를 누르면 중국어
+            명칭·거리·특징이 열립니다. 번호를 고르면 해당 코스가 확대되며
+            출발·복귀, 반환점과 진행 방향 화살표가 표시됩니다.
           </p>
         </Card>
 
@@ -149,9 +150,9 @@ export function RunningSection({ plan }: { plan: RunningPlan }) {
             </div>
           ) : null}
           <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
-            ※ 경로는 실측 라우팅, 고도는 추정·참고용 프로필입니다. 신우구·타이후
-            호수변은 해발 3~12m의 평지로, 수변 다리·회랑교·육교에서만 +3~6m
-            기복이 있습니다.
+            ※ 경로는 실측 보행 라우팅, 고도는 Open-Meteo 30m DEM 표고를 100m
+            간격으로 표본화한 참고 프로필입니다. 우시 신우구·타이후 호수변은 해발
+            2~8m의 평지로, 수변 다리·육교에서만 1~3m 기복이 있습니다.
           </p>
         </Card>
 
