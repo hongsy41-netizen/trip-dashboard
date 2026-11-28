@@ -53,7 +53,9 @@ export default function Home() {
   const partner = upcoming?.places.find((p) => p.role === "partner");
   const hotel = upcoming?.places.find((p) => p.role === "hotel");
   const foods = upcoming?.places.filter((p) => p.role === "food") ?? [];
-  const mapLink = upcoming?.links.find((link) => link.label.includes("지도"));
+  const mapLink =
+    upcoming?.links.find((link) => link.label.includes("풀만")) ??
+    upcoming?.links.find((link) => link.label.includes("지도"));
   const tripDay = upcoming?.weather.days.find(
     (day) => day.date === upcoming.startDate,
   );
@@ -209,7 +211,7 @@ export default function Home() {
                     새벽 10km 러닝 코스 {upcoming.running.courses.length}곳
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    호텔 앞 2.6km 순환부터 타이후 레인보우 트랙까지 — 동선·고저도
+                    호텔 앞 2.5km 순환부터 타이후 레인보우 트랙까지 — 동선·고저도
                     지도
                   </p>
                 </div>
