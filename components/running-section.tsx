@@ -53,13 +53,16 @@ function CourseCard({
 }
 
 export function RunningSection({ plan }: { plan: RunningPlan }) {
-  const [activeId, setActiveId] = useState<string | null>(
+  const [mapActive, setMapActive] = useState<string | null>(null);
+  const [courseId, setCourseId] = useState<string | null>(
     plan.courses[0]?.id ?? null,
   );
-  const active = plan.courses.find((course) => course.id === activeId) ?? plan.courses[0];
+  const active =
+    plan.courses.find((course) => course.id === courseId) ?? plan.courses[0];
 
   function select(course: RunCourse, scroll = false) {
-    setActiveId(course.id);
+    setCourseId(course.id);
+    setMapActive(course.id);
     if (scroll) {
       document
         .getElementById("run-map")
@@ -74,12 +77,16 @@ export function RunningSection({ plan }: { plan: RunningPlan }) {
           <div id="run-map">
             <RunCourseMap
               plan={plan}
-              active={activeId}
-              onSelect={(id) => setActiveId(id)}
+              active={mapActive}
+              onSelect={(id) => {
+                setMapActive(id);
+                if (id) setCourseId(id);
+              }}
             />
           </div>
           <p className="border-t border-line px-3.5 py-2 text-[11px] leading-relaxed text-slate-500">
-            지도·경로는 좌표 기준 근사치입니다. 마커나 경로를 누르면 중국어
+            코스 경로는 OpenStreetMap 보행 라우팅(Valhalla pedestrian)으로 실제
+            보도·공원 길을 따라 그린 선입니다. 마커나 경로를 누르면 중국어
             명칭·거리·특징이 열리고, 번호를 고르면 해당 코스가 확대되며 출발·복귀,
             반환점과 진행 방향 화살표가 표시됩니다.
           </p>
@@ -142,8 +149,9 @@ export function RunningSection({ plan }: { plan: RunningPlan }) {
             </div>
           ) : null}
           <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
-            ※ 추정·참고용 고도 프로필입니다. 신우구·타이후 호수변은 해발 3~12m의
-            평지로, 수변 다리·회랑교·육교에서만 +3~6m 기복이 있습니다.
+            ※ 경로는 실측 라우팅, 고도는 추정·참고용 프로필입니다. 신우구·타이후
+            호수변은 해발 3~12m의 평지로, 수변 다리·회랑교·육교에서만 +3~6m
+            기복이 있습니다.
           </p>
         </Card>
 
@@ -188,7 +196,7 @@ export function RunningSection({ plan }: { plan: RunningPlan }) {
           <CourseCard
             key={course.id}
             course={course}
-            active={course.id === activeId}
+            active={course.id === courseId}
             onSelect={(selected) => select(selected, true)}
           />
         ))}

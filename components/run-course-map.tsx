@@ -118,13 +118,18 @@ export function RunCourseMap({
       mapRef.current = map;
 
       L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
         {
-          subdomains: "abcd",
-          maxZoom: 19,
+          maxZoom: 17,
+          maxNativeZoom: 16,
           attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            'Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         },
+      ).addTo(map);
+
+      L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 17, maxNativeZoom: 16 },
       ).addTo(map);
 
       const bounds = L.latLngBounds([]);
@@ -169,7 +174,8 @@ export function RunCourseMap({
           lineJoin: "round",
         }).addTo(map);
 
-        const marker = L.marker(course.route[0], {
+        const markerPoint = pointAtFraction(course.route, 0.22).point;
+        const marker = L.marker(markerPoint, {
           icon: L.divIcon({
             className: "",
             html: numberIconHtml(course),

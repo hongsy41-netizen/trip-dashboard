@@ -78,8 +78,9 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 - 지도: Leaflet + CARTO 라이트 타일(`light_all`)을 `components/run-course-map.tsx`에서
   클라이언트 전용으로 초기화합니다(정적 export에서는 `window` 접근을 피하려고
   `useEffect` 안에서 동적 import).
-- 코스는 `route` 좌표 배열로 폴리곤을 그리고, `legs`(km별 동선)로 출발/반환/복귀
-  마커와 진행 방향 화살표를 배치합니다.
+- 코스 `route` 좌표는 OpenStreetMap 보행 라우팅(Valhalla `pedestrian`)으로 실제 보도·
+  공원 길을 따라 추출했습니다(공개 OSRM 데모 서버는 `driving` 프로필만 제공).
+  `legs`(km별 동선)로 출발/반환/복귀 마커와 진행 방향 화살표를 배치합니다.
 - 고저도: `components/elevation-profile.tsx`의 SVG 차트. `elevation`은 0~10km를
   0.1km 간격으로 표본한 **추정** 고도(m)이며 실제 측량값이 아닙니다.
 
