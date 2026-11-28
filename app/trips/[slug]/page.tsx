@@ -1,0 +1,496 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { Badge, Card, SectionTitle, Stat } from "@/components/ui";
+import { WeatherIcon } from "@/components/weather-icon";
+import { Countdown } from "@/components/countdown";
+import { Checklist } from "@/components/checklist";
+import {
+  formatKoreanDate,
+  formatRange,
+  getTrip,
+  trips,
+  type PlaceRole,
+  type TimelineKind,
+} from "@/lib/trips";
+
+export function generateStaticParams() {
+  return trips.map((trip) => ({ slug: trip.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const trip = getTrip(slug);
+  if (!trip) return { title: "출장 정보 없음" };
+  return {
+    title: `${trip.destinationKo} 출장 · Trip Dashboard`,
+    description: trip.summary,
+  };
+}
+
+const PLACE_META: Record<PlaceRole, { icon: string; label: string }> = {
+  hotel: { icon: "🏨", label: "숙소" },
+  partner: { icon: "🏢", label: "방문처" },
+  airport: { icon: "✈️", label: "공항" },
+  station: { icon: "🚄", label: "철도" },
+};
+
+const KIND_META: Record<TimelineKind, { dot: string; label: string }> = {
+  travel: { dot: "bg-sky", label: "이동" },
+  meeting: { dot: "bg-mint", label: "미팅" },
+  meal: { dot: "bg-amber", label: "식사" },
+  rest: { dot: "bg-slate-500", label: "휴식" },
+  buffer: { dot: "bg-slate-500", label: "여유" },
+};
+
+export default async function TripDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const trip = getTrip(slug);
+
+  if (!trip) notFound();
+
+  const partner = trip.places.find((p) => p.role === "partner");
+  const tripDay = trip.weather.days.find((day) => day.date === trip.startDate);
+  const totalSchedule = trip.timeline.reduce(
+    (sum, day) => sum + day.items.length,
+    0,
+  );
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-5 pb-10 pt-8 sm:px-8 sm:pt-12">
+      <Link
+        href="/trips"
+        className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-white"
+      >
+        ← 출장 목록
+      </Link>
+
+      {/* Hero */}
+      <Card className="animate-fade-up relative mt-4 overflow-hidden p-7 sm:p-9">
+        <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-mint/12 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-sky/10 blur-3xl" />
+
+        <div className="relative">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="mint">
+              <Countdown targetIso={trip.startDate} />
+            </Badge>
+            <Badge tone="sky">{trip.country}</Badge>
+            <span className="text-xs text-slate-500">
+              {trip.startDate} ~ {trip.endDate ?? "귀국일 미정"}
+            </span>
+          </div>
+
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+            {trip.destinationKo}
+            <span className="ml-3 align-middle text-xl font-normal text-slate-500">
+              {trip.destinationLocal}
+            </span>
+          </h1>
+
+          <p className="mt-2 font-mono text-sm text-slate-400">
+            {formatRange(trip.startDate, trip.endDate)}
+          </p>
+
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300">
+            {trip.summary}
+          </p>
+
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <Stat label="숙소" value="신우구 숙소" hint="체크인 14:00" />
+            <Stat label="방문처" value="고객사 R&D" hint={partner?.distance} />
+            <Stat
+              label="출장일 기온"
+              value={tripDay ? `${tripDay.low}° / ${tripDay.high}°` : "-"}
+              hint="최저 / 최고"
+            />
+            <Stat
+              label="일정"
+              value={`${totalSchedule}개`}
+              hint={`${trip.timeline.length}일 구성`}
+            />
+          </div>
+        </div>
+      </Card>
+
+      {/* Flights */}
+      <div className="mt-5">
+        <SectionTitle eyebrow="Flights" title="항공편" className="px-1" />
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {trip.flights.map((flight) => (
+            <Card key={flight.direction} className="p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Badge tone={flight.direction === "outbound" ? "mint" : "sky"}>
+                    {flight.direction === "outbound" ? "가는 편" : "오는 편"}
+                  </Badge>
+                  <span className="font-mono text-xs text-slate-400">
+                    {flight.airlineCode} {flight.flightNo}
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-500">
+                  {formatKoreanDate(flight.date)}
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-mono text-2xl font-semibold text-white">
+                    {flight.fromTime}
+                  </p>
+                  <p className="mt-0.5 font-mono text-xs text-slate-300">
+                    {flight.fromCode}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-500">
+                    {flight.fromName}
+                  </p>
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col items-center pb-5">
+                  <span className="whitespace-nowrap text-[10px] text-slate-500">
+                    {flight.duration}
+                  </span>
+                  <span className="mt-1.5 flex w-full items-center gap-1">
+                    <span className="h-px flex-1 bg-line" />
+                    <span className="text-[10px] text-slate-600">
+                      {flight.direct ? "직항" : "경유"}
+                    </span>
+                    <span className="h-px flex-1 bg-line" />
+                  </span>
+                </div>
+
+                <div className="min-w-0 text-right">
+                  <p className="font-mono text-2xl font-semibold text-white">
+                    {flight.toTime}
+                  </p>
+                  <p className="mt-0.5 font-mono text-xs text-slate-300">
+                    {flight.toCode}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-500">
+                    {flight.toName}
+                  </p>
+                </div>
+              </div>
+
+              {flight.note ? (
+                <p className="mt-4 border-t border-line/70 pt-3 text-[11px] leading-relaxed text-slate-500">
+                  {flight.note}
+                </p>
+              ) : null}
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Weather */}
+      <div className="mt-5">
+        <Card className="p-6">
+          <SectionTitle
+            eyebrow="Weather"
+            title="현지 날씨"
+            right={
+              <span className="font-mono text-[11px] text-slate-500">
+                {trip.weather.headline}
+              </span>
+            }
+          />
+
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            {trip.weather.days.map((day) => {
+              const isKey = day.date === trip.startDate;
+              return (
+                <div
+                  key={day.date}
+                  className={`rounded-xl border p-3.5 ${
+                    isKey
+                      ? "border-mint/35 bg-mint/8"
+                      : "border-line bg-panel-2/50"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-medium text-slate-300">
+                      {day.label}
+                    </p>
+                    <WeatherIcon
+                      kind={day.icon}
+                      className={`h-5 w-5 ${
+                        day.icon === "sun" ? "text-amber" : "text-sky"
+                      }`}
+                    />
+                  </div>
+                  <p className="mt-2 font-mono text-lg">
+                    <span className="text-white">{day.high}°</span>
+                    <span className="text-slate-600"> / </span>
+                    <span className="text-sky">{day.low}°</span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    {day.condition}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    강수 {day.precip}% · {day.wind}
+                  </p>
+                  {day.note ? (
+                    <p className="mt-1.5 text-[11px] leading-snug text-amber/80">
+                      {day.note}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+            {trip.weather.alerts.map((alert) => (
+              <li
+                key={alert}
+                className="flex gap-2.5 rounded-lg bg-white/3 px-3 py-2 text-sm text-slate-300"
+              >
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
+                <span className="leading-relaxed">{alert}</span>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
+            출처: {trip.weather.source}
+          </p>
+        </Card>
+      </div>
+
+      {/* Places */}
+      <div className="mt-5">
+        <SectionTitle eyebrow="Places" title="위치 · 이동" className="px-1" />
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {trip.places.map((place) => {
+            const meta = PLACE_META[place.role];
+            return (
+              <Card key={place.name} className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-panel-2 text-base">
+                      {meta.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[11px] uppercase tracking-wider text-slate-500">
+                        {meta.label}
+                      </p>
+                      <h3 className="truncate text-sm font-semibold text-white">
+                        {place.name}
+                      </h3>
+                    </div>
+                  </div>
+                  {place.mapQuery ? (
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        place.mapQuery,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 rounded-md border border-line px-2 py-1 text-[11px] text-slate-400 transition-colors hover:border-mint/40 hover:text-mint"
+                    >
+                      지도 ↗
+                    </a>
+                  ) : null}
+                </div>
+
+                {place.nameLocal ? (
+                  <p className="mt-2.5 text-xs text-slate-400">
+                    {place.nameLocal}
+                  </p>
+                ) : null}
+
+                <dl className="mt-2.5 space-y-1 text-xs">
+                  {place.addressLocal ? (
+                    <div className="flex gap-2">
+                      <dt className="w-10 shrink-0 text-slate-600">주소</dt>
+                      <dd className="text-slate-400">{place.addressLocal}</dd>
+                    </div>
+                  ) : null}
+                  {place.phone ? (
+                    <div className="flex gap-2">
+                      <dt className="w-10 shrink-0 text-slate-600">전화</dt>
+                      <dd className="font-mono text-slate-400">{place.phone}</dd>
+                    </div>
+                  ) : null}
+                  {place.distance ? (
+                    <div className="flex gap-2">
+                      <dt className="w-10 shrink-0 text-slate-600">거리</dt>
+                      <dd className="text-mint/90">{place.distance}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+
+                {place.note ? (
+                  <p className="mt-3 border-t border-line/70 pt-3 text-[11px] leading-relaxed text-slate-500">
+                    {place.note}
+                  </p>
+                ) : null}
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Timeline */}
+      <div className="mt-5">
+        <Card className="p-6">
+          <SectionTitle
+            eyebrow="Schedule"
+            title="일정"
+            right={
+              <span className="text-[11px] text-amber/80">
+                {trip.timeline.some((d) => d.draft) ? "임시안 · 수정 가능" : ""}
+              </span>
+            }
+          />
+
+          <div className="mt-5 space-y-7">
+            {trip.timeline.map((day) => (
+              <div key={day.date}>
+                <div className="flex items-center gap-2.5">
+                  <h3 className="text-sm font-semibold text-white">
+                    {day.label}
+                  </h3>
+                  <span className="font-mono text-[11px] text-slate-500">
+                    {formatKoreanDate(day.date)}
+                  </span>
+                  {day.draft ? <Badge tone="amber">DRAFT</Badge> : null}
+                </div>
+
+                <ol className="mt-3 space-y-0">
+                  {day.items.map((item, index) => {
+                    const kind = KIND_META[item.kind];
+                    const isLast = index === day.items.length - 1;
+                    return (
+                      <li key={`${item.time}-${item.title}`} className="flex gap-3">
+                        <div className="flex w-12 shrink-0 flex-col items-end pt-0.5">
+                          <span className="font-mono text-xs text-slate-400">
+                            {item.time}
+                          </span>
+                        </div>
+                        <div className="relative flex w-4 shrink-0 justify-center">
+                          <span
+                            className={`mt-1.5 h-2 w-2 rounded-full ${kind.dot}`}
+                          />
+                          {!isLast ? (
+                            <span className="absolute top-4 h-full w-px bg-line" />
+                          ) : null}
+                        </div>
+                        <div className={`min-w-0 ${isLast ? "pb-0" : "pb-4"}`}>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-medium text-slate-100">
+                              {item.title}
+                            </p>
+                            <span className="text-[10px] uppercase tracking-wider text-slate-600">
+                              {kind.label}
+                            </span>
+                          </div>
+                          {item.place ? (
+                            <p className="mt-0.5 text-[11px] text-mint/80">
+                              {item.place}
+                            </p>
+                          ) : null}
+                          {item.detail ? (
+                            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                              {item.detail}
+                            </p>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      {/* Checklist */}
+      <div className="mt-5">
+        <Card className="p-6">
+          <SectionTitle eyebrow="Checklist" title="준비물" />
+          <div className="mt-4">
+            <Checklist slug={trip.slug} items={trip.checklist} />
+          </div>
+          <p className="mt-4 text-[11px] text-slate-500">
+            체크 상태는 이 브라우저에만 저장됩니다(localStorage).
+          </p>
+        </Card>
+      </div>
+
+      {/* Notes */}
+      <div className="mt-5">
+        <SectionTitle eyebrow="Notes" title="현지 메모" className="px-1" />
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {trip.notes.map((group) => (
+            <Card key={group.title} className="p-5">
+              <div className="flex items-center gap-2">
+                <span className="text-base">{group.icon}</span>
+                <h3 className="text-sm font-semibold text-white">
+                  {group.title}
+                </h3>
+              </div>
+              <ul className="mt-3 space-y-1.5">
+                {group.items.map((note) => (
+                  <li
+                    key={note}
+                    className="flex gap-2 text-xs leading-relaxed text-slate-400"
+                  >
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-slate-600" />
+                    <span>{note}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Links */}
+      <div className="mt-5">
+        <Card className="p-6">
+          <SectionTitle eyebrow="Links" title="참고 링크" />
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {trip.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-3 rounded-lg border border-line px-3.5 py-2.5 transition-colors hover:border-mint/40 hover:bg-white/3"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm text-slate-200 group-hover:text-white">
+                    {link.label}
+                  </span>
+                  {link.note ? (
+                    <span className="block truncate text-[11px] text-slate-500">
+                      {link.note}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="shrink-0 text-slate-600 transition-colors group-hover:text-mint">
+                  ↗
+                </span>
+              </a>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <p className="mt-6 text-center text-[11px] text-slate-600">
+        이 페이지는 <code className="text-slate-500">lib/trips.ts</code>의 데이터로
+        생성됩니다. 일정·체크리스트를 수정하면 자동 반영됩니다.
+      </p>
+    </main>
+  );
+}
