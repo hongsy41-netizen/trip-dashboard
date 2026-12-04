@@ -181,7 +181,7 @@ export default async function TripDetailPage({
             <Badge tone="sky">{trip.country}</Badge>
             <Badge tone="neutral">{kindLabel}</Badge>
             <span className="text-xs text-slate-500">
-              {nights}박 {nights + 1}일 · {trip.startDate} ~ {trip.endDate ?? "귀국일 미정"}
+              {nights}박 {nights + 1}일
             </span>
           </div>
 
@@ -335,7 +335,11 @@ export default async function TripDetailPage({
             }
           />
 
-          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className={`mt-4 grid gap-2.5 sm:grid-cols-2 ${
+              trip.weather.days.length > 4 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+            }`}
+          >
             {trip.weather.days.map((day) => {
               const isKey = day.date === trip.startDate;
               return (
