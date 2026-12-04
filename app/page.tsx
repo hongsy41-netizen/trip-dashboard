@@ -149,7 +149,7 @@ export default function Home() {
                 <div className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   <Stat
                     label="숙소"
-                    value={upcoming.lodging?.name ?? hotel?.name ?? "-"}
+                    value={upcoming.lodging?.shortName ?? upcoming.lodging?.name ?? hotel?.name ?? "-"}
                     hint={
                       upcoming.lodging
                         ? `${upcoming.lodging.nights}박 · ${upcoming.lodging.rooms}`
@@ -158,7 +158,11 @@ export default function Home() {
                   />
                   <Stat
                     label={upcoming.car ? "렌터카" : "방문처"}
-                    value={upcoming.car ? upcoming.car.carClass : partner?.name ?? "-"}
+                    value={
+                      upcoming.car
+                        ? upcoming.car.shortName ?? upcoming.car.carClass
+                        : partner?.name ?? "-"
+                    }
                     hint={
                       upcoming.car ? `인수 ${upcoming.car.pickup}` : partner?.distance
                     }

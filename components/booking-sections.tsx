@@ -235,9 +235,9 @@ export function RentalCarSection({ car }: { car: RentalCar }) {
               key={doc.label}
               className="rounded-xl border border-line bg-panel-2 px-3 py-2.5"
             >
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[10px] text-slate-400">0{index + 1}</span>
+              <div className="flex items-center justify-between">
                 <span className="text-sm">{doc.icon}</span>
+                <span className="font-mono text-[10px] text-slate-400">0{index + 1}</span>
               </div>
               <p className="mt-1 text-xs font-medium leading-snug text-slate-800">
                 {doc.label}

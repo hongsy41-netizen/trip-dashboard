@@ -203,7 +203,7 @@ export default async function TripDetailPage({
           <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <Stat
               label="숙소"
-              value={trip.lodging?.name ?? hotel?.name ?? "-"}
+              value={trip.lodging?.shortName ?? trip.lodging?.name ?? hotel?.name ?? "-"}
               hint={
                 trip.lodging
                   ? `${trip.lodging.nights}박 · ${trip.lodging.rooms}`
@@ -212,7 +212,9 @@ export default async function TripDetailPage({
             />
             <Stat
               label={trip.car ? "렌터카" : "방문처"}
-              value={trip.car ? trip.car.carClass : partner?.name ?? "-"}
+              value={
+                trip.car ? trip.car.shortName ?? trip.car.carClass : partner?.name ?? "-"
+              }
               hint={trip.car ? `인수 ${trip.car.pickup}` : partner?.distance}
             />
             <Stat

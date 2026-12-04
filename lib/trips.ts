@@ -181,6 +181,8 @@ export type FoodGuide = {
 
 export type LodgingInfo = {
   name: string;
+  /** 좁은 카드에 쓰는 짧은 이름 */
+  shortName?: string;
   nameLocal?: string;
   bookingRef?: string;
   addressLocal: string;
@@ -205,6 +207,8 @@ export type RentalCar = {
   company: string;
   bookingRef?: string;
   carClass: string;
+  /** 좁은 카드에 쓰는 짧은 차종명 */
+  shortName?: string;
   transmission?: string;
   seats?: string;
   luggageNote?: string;
@@ -2306,6 +2310,7 @@ export const trips: Trip[] = [
     ],
     lodging: {
       name: "호텔 루트인 유쿠하시",
+      shortName: "루트인 유쿠하시",
       nameLocal: "ホテルルートイン行橋",
       bookingRef: "****5443",
       addressLocal: "〒824-0005 福岡県行橋市中央３丁目５−８",
@@ -2333,6 +2338,7 @@ export const trips: Trip[] = [
       company: "닛산 렌터카 (트립닷컴 예약)",
       bookingRef: "****3444",
       carClass: "닛산 세레나 또는 동급",
+      shortName: "세레나 동급",
       transmission: "오토",
       seats: "중형 비즈니스 7인승",
       luggageNote: "24인치 캐리어 2개 기준 표기 — 골프백·추가 짐 적재는 인수 시 확인",
