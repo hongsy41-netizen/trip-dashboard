@@ -8,10 +8,16 @@ import { Checklist } from "@/components/checklist";
 import { RunningSection } from "@/components/running-section";
 import { FoodSection } from "@/components/food-section";
 import {
+  LodgingSection,
+  RentalCarSection,
+  CostSection,
+} from "@/components/booking-sections";
+import {
   formatKoreanDate,
   formatRange,
   getTrip,
   nightsBetween,
+  tripKindLabel,
   trips,
   type Place,
   type PlaceRole,
@@ -29,9 +35,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const trip = getTrip(slug);
-  if (!trip) return { title: "출장 정보 없음" };
+  if (!trip) return { title: "트립 정보 없음" };
   return {
-    title: `${trip.destinationKo} 출장 · Trip Dashboard`,
+    title: `${trip.destinationKo} ${tripKindLabel(trip)} · Trip Dashboard`,
     description: trip.summary,
   };
 }
@@ -41,11 +47,16 @@ const PLACE_META: Record<PlaceRole, { icon: string; label: string }> = {
   partner: { icon: "🏢", label: "방문처" },
   airport: { icon: "✈️", label: "공항" },
   station: { icon: "🚄", label: "철도" },
+  rental: { icon: "🚐", label: "렌터카" },
+  sight: { icon: "📍", label: "명소" },
   food: { icon: "🍽️", label: "맛집" },
 };
 
 const KIND_META: Record<TimelineKind, { dot: string; label: string }> = {
   travel: { dot: "bg-sky", label: "이동" },
+  drive: { dot: "bg-sky", label: "운전" },
+  checkin: { dot: "bg-mint", label: "체크인" },
+  tour: { dot: "bg-amber", label: "일정" },
   meeting: { dot: "bg-mint", label: "미팅" },
   meal: { dot: "bg-amber", label: "식사" },
   rest: { dot: "bg-slate-300", label: "휴식" },
@@ -137,6 +148,8 @@ export default async function TripDetailPage({
   if (!trip) notFound();
 
   const partner = trip.places.find((p) => p.role === "partner");
+  const hotel = trip.places.find((p) => p.role === "hotel");
+  const kindLabel = tripKindLabel(trip);
   const stops = trip.places.filter((p) => p.role !== "food");
   const foods = trip.places.filter((p) => p.role === "food");
   const tripDay = trip.weather.days.find((day) => day.date === trip.startDate);
@@ -152,7 +165,7 @@ export default async function TripDetailPage({
         href="/trips"
         className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-900"
       >
-        ← 출장 목록
+        ← {kindLabel} 목록
       </Link>
 
       {/* Hero */}
@@ -166,6 +179,7 @@ export default async function TripDetailPage({
               <Countdown targetIso={trip.startDate} />
             </Badge>
             <Badge tone="sky">{trip.country}</Badge>
+            <Badge tone="neutral">{kindLabel}</Badge>
             <span className="text-xs text-slate-500">
               {nights}박 {nights + 1}일 · {trip.startDate} ~ {trip.endDate ?? "귀국일 미정"}
             </span>
@@ -187,10 +201,22 @@ export default async function TripDetailPage({
           </p>
 
           <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <Stat label="숙소" value="풀만 우시 뉴 레이크" hint="체크인 14:00" />
-            <Stat label="방문처" value="고객사 R&D" hint={partner?.distance} />
             <Stat
-              label="출장일 기온"
+              label="숙소"
+              value={trip.lodging?.name ?? hotel?.name ?? "-"}
+              hint={
+                trip.lodging
+                  ? `${trip.lodging.nights}박 · ${trip.lodging.rooms}`
+                  : hotel?.distance
+              }
+            />
+            <Stat
+              label={trip.car ? "렌터카" : "방문처"}
+              value={trip.car ? trip.car.carClass : partner?.name ?? "-"}
+              hint={trip.car ? `인수 ${trip.car.pickup}` : partner?.distance}
+            />
+            <Stat
+              label={trip.weather.title ? "현지 기온 (평년)" : "출장일 기온"}
               value={tripDay ? `${tripDay.low}° / ${tripDay.high}°` : "-"}
               hint="최저 / 최고"
             />
@@ -272,12 +298,36 @@ export default async function TripDetailPage({
         </div>
       </div>
 
+      {/* Lodging */}
+      {trip.lodging ? (
+        <div className="mt-5" id="stay">
+          <LodgingSection lodging={trip.lodging} />
+        </div>
+      ) : null}
+
+      {/* Rental car */}
+      {trip.car ? (
+        <div className="mt-5" id="car">
+          <RentalCarSection car={trip.car} />
+        </div>
+      ) : null}
+
+      {/* Costs */}
+      {trip.costs ? (
+        <div className="mt-5" id="cost">
+          <SectionTitle eyebrow="Budget" title="비용 정산" className="px-1" />
+          <div className="mt-3">
+            <CostSection costs={trip.costs} />
+          </div>
+        </div>
+      ) : null}
+
       {/* Weather */}
       <div className="mt-5">
         <Card className="p-6">
           <SectionTitle
             eyebrow="Weather"
-            title="현지 날씨"
+            title={trip.weather.title ?? "현지 날씨"}
             right={
               <span className="font-mono text-[11px] text-slate-500">
                 {trip.weather.headline}
@@ -317,7 +367,7 @@ export default async function TripDetailPage({
                     {day.condition}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-500">
-                    강수 {day.precip}% · {day.wind}
+                    {day.precipLabel ?? `강수 ${day.precip}%`} · {day.wind}
                   </p>
                   {day.note ? (
                     <p className="mt-1.5 text-[11px] leading-snug text-amber">

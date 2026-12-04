@@ -7,12 +7,14 @@ import {
   formatRange,
   getUpcomingTrip,
   nightsBetween,
+  tripKindLabel,
+  tripPhase,
   trips,
   type Trip,
 } from "@/lib/trips";
 
 function TripRow({ trip }: { trip: Trip }) {
-  const isUpcoming = trip.status === "upcoming" || trip.status === "active";
+  const phase = tripPhase(trip);
 
   return (
     <Link
@@ -27,12 +29,13 @@ function TripRow({ trip }: { trip: Trip }) {
               {trip.destinationLocal}
             </span>
           </h3>
-          {isUpcoming ? (
-            <Badge tone="mint">
+          <Badge tone="neutral">{tripKindLabel(trip)}</Badge>
+          {phase === "completed" ? (
+            <Badge tone="neutral">완료</Badge>
+          ) : (
+            <Badge tone={phase === "active" ? "amber" : "mint"}>
               <Countdown targetIso={trip.startDate} />
             </Badge>
-          ) : (
-            <Badge tone="neutral">완료</Badge>
           )}
         </div>
         <p className="mt-1 truncate text-sm text-slate-600">{trip.purpose}</p>
@@ -53,9 +56,18 @@ export default function Home() {
   const partner = upcoming?.places.find((p) => p.role === "partner");
   const hotel = upcoming?.places.find((p) => p.role === "hotel");
   const foods = upcoming?.places.filter((p) => p.role === "food") ?? [];
-  const mapLink =
-    upcoming?.links.find((link) => link.label.includes("풀만")) ??
-    upcoming?.links.find((link) => link.label.includes("지도"));
+  const foodItems = foods.length
+    ? foods.slice(0, 4).map((food) => ({
+        name: food.name,
+        nameLocal: food.nameLocal,
+        detail: `${food.distance ?? ""}${food.note ? ` · ${food.note}` : ""}`,
+      }))
+    : (upcoming?.food?.spots.slice(0, 4).map((spot) => ({
+        name: spot.name,
+        nameLocal: spot.nameLocal,
+        detail: `${spot.distanceLabel} · ${spot.price}`,
+      })) ?? []);
+  const mapLink = upcoming?.links.find((link) => link.label.includes("지도"));
   const tripDay = upcoming?.weather.days.find(
     (day) => day.date === upcoming.startDate,
   );
@@ -120,7 +132,7 @@ export default function Home() {
                     href={`/trips/${upcoming.slug}`}
                     className="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-mint/90"
                   >
-                    출장 페이지 열기
+                    {tripKindLabel(upcoming)} 페이지 열기
                   </Link>
                   {mapLink ? (
                     <a
@@ -135,17 +147,34 @@ export default function Home() {
                 </div>
 
                 <div className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <Stat label="숙소" value="풀만 우시" hint="체크인 14:00" />
-                  <Stat label="방문처" value="고객사 R&D" hint="차 5~10분" />
                   <Stat
-                    label="출장지 기온"
-                    value={tripDay ? `${tripDay.low}° / ${tripDay.high}°` : "-"}
-                    hint="최저 / 최고"
+                    label="숙소"
+                    value={upcoming.lodging?.name ?? hotel?.name ?? "-"}
+                    hint={
+                      upcoming.lodging
+                        ? `${upcoming.lodging.nights}박 · ${upcoming.lodging.rooms}`
+                        : hotel?.distance
+                    }
                   />
                   <Stat
-                    label="강수"
-                    value={tripDay ? `${tripDay.precip}%` : "-"}
-                    hint={tripDay?.condition ?? ""}
+                    label={upcoming.car ? "렌터카" : "방문처"}
+                    value={upcoming.car ? upcoming.car.carClass : partner?.name ?? "-"}
+                    hint={
+                      upcoming.car ? `인수 ${upcoming.car.pickup}` : partner?.distance
+                    }
+                  />
+                  <Stat
+                    label="현지 기온"
+                    value={tripDay ? `${tripDay.low}° / ${tripDay.high}°` : "-"}
+                    hint={upcoming.weather.title ? "평년 최저 / 최고" : "최저 / 최고"}
+                  />
+                  <Stat
+                    label="일정"
+                    value={`${upcoming.timeline.reduce(
+                      (sum, day) => sum + day.items.length,
+                      0,
+                    )}개`}
+                    hint={`${upcoming.timeline.length}일 구성`}
                   />
                 </div>
               </div>
@@ -153,8 +182,8 @@ export default function Home() {
 
             <Card className="animate-fade-up p-6">
               <SectionTitle
-                eyebrow="Forecast"
-                title="현지 날씨"
+                eyebrow={upcoming.weather.title ? "Climate" : "Forecast"}
+                title={upcoming.weather.title ?? "현지 날씨"}
                 right={
                   <span className="font-mono text-[11px] text-slate-500">
                     {upcoming.weather.headline}
@@ -224,7 +253,9 @@ export default function Home() {
             </Card>
           ) : null}
 
-          <div className="mt-5 grid gap-5 lg:grid-cols-3">
+          <div
+            className={`mt-5 grid gap-5 ${foodItems.length ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
+          >
             <Card className="p-6">
               <SectionTitle eyebrow="Alerts" title="오늘의 브리핑" />
               <ul className="mt-4 space-y-2.5">
@@ -256,11 +287,23 @@ export default function Home() {
                 className="mt-5"
               />
               <div className="mt-5 grid grid-cols-2 gap-2.5">
-                <Stat label="숙소→방문처" value={partner?.distance ?? "-"} />
-                <Stat label="공항→숙소" value={hotel?.distance ?? "-"} />
+                <Stat
+                  label={partner ? "숙소→방문처" : "공항→숙소"}
+                  value={partner?.distance ?? hotel?.distance ?? "-"}
+                />
+                <Stat
+                  label={upcoming.car ? "렌터카 인수" : "일정"}
+                  value={
+                    upcoming.car
+                      ? upcoming.car.pickup
+                      : `${upcoming.timeline.length}일`
+                  }
+                  hint={upcoming.car ? upcoming.car.branch.name : undefined}
+                />
               </div>
             </Card>
 
+            {foodItems.length ? (
             <Card className="p-6">
               <SectionTitle
                 eyebrow="Food"
@@ -275,7 +318,7 @@ export default function Home() {
                 }
               />
               <ul className="mt-4 space-y-2">
-                {foods.slice(0, 4).map((food) => (
+                {foodItems.map((food) => (
                   <li key={food.name} className="flex items-start gap-2.5">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-mint" />
                     <span className="min-w-0">
@@ -288,14 +331,14 @@ export default function Home() {
                         ) : null}
                       </span>
                       <span className="block text-[11px] text-slate-500">
-                        {food.distance}
-                        {food.note ? ` · ${food.note}` : ""}
+                        {food.detail}
                       </span>
                     </span>
                   </li>
                 ))}
               </ul>
             </Card>
+            ) : null}
           </div>
 
           <div className="mt-5">
@@ -332,7 +375,7 @@ export default function Home() {
       ) : (
         <Card className="p-8">
           <p className="text-sm text-slate-600">
-            예정된 출장이 없습니다. <code>lib/trips.ts</code>에 추가하세요.
+            예정된 여행이 없습니다. <code>lib/trips.ts</code>에 추가하세요.
           </p>
         </Card>
       )}
@@ -340,7 +383,7 @@ export default function Home() {
       <div className="mt-10">
         <SectionTitle
           eyebrow="Trips"
-          title="출장 목록"
+          title="여행 · 출장 목록"
           right={
             <Link
               href="/trips"
@@ -351,9 +394,12 @@ export default function Home() {
           }
         />
         <div className="mt-4 space-y-2.5">
-          {trips.map((trip) => (
-            <TripRow key={trip.slug} trip={trip} />
-          ))}
+          {trips
+            .slice()
+            .sort((a, b) => b.startDate.localeCompare(a.startDate))
+            .map((trip) => (
+              <TripRow key={trip.slug} trip={trip} />
+            ))}
         </div>
       </div>
     </main>

@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Badge, Card } from "@/components/ui";
 import { Countdown } from "@/components/countdown";
-import { formatRange, trips } from "@/lib/trips";
+import { formatRange, tripKindLabel, tripPhase, trips } from "@/lib/trips";
 
 export const metadata: Metadata = {
-  title: "출장 목록 · Trip Dashboard",
+  title: "여행·출장 목록 · Trip Dashboard",
 };
 
 export default function TripsPage() {
@@ -17,7 +17,7 @@ export default function TripsPage() {
             Trips
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-            출장 목록
+            여행·출장 목록
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
             총 {trips.length}건 · 최신순
@@ -32,7 +32,10 @@ export default function TripsPage() {
       </div>
 
       <div className="mt-6 grid gap-3">
-        {trips.map((trip) => (
+        {trips
+          .slice()
+          .sort((a, b) => b.startDate.localeCompare(a.startDate))
+          .map((trip) => (
           <Link key={trip.slug} href={`/trips/${trip.slug}`} className="group">
             <Card className="p-5 transition-colors group-hover:border-mint/40">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -44,9 +47,14 @@ export default function TripsPage() {
                         {trip.destinationLocal}
                       </span>
                     </h2>
-                    <Badge tone="mint">
-                      <Countdown targetIso={trip.startDate} />
-                    </Badge>
+                    <Badge tone="neutral">{tripKindLabel(trip)}</Badge>
+                    {tripPhase(trip) === "completed" ? (
+                      <Badge tone="neutral">완료</Badge>
+                    ) : (
+                      <Badge tone="mint">
+                        <Countdown targetIso={trip.startDate} />
+                      </Badge>
+                    )}
                     <Badge tone="neutral">{trip.country}</Badge>
                   </div>
 
@@ -74,11 +82,11 @@ export default function TripsPage() {
               </div>
             </Card>
           </Link>
-        ))}
+          ))}
       </div>
 
       <p className="mt-6 text-xs text-slate-500">
-        새 출장을 추가하려면 <code className="text-slate-600">lib/trips.ts</code>의{" "}
+        새 여행·출장을 추가하려면 <code className="text-slate-600">lib/trips.ts</code>의{" "}
         <code className="text-slate-600">trips</code> 배열에 항목을 추가하면 목록과
         상세 페이지가 자동으로 생성됩니다.
       </p>

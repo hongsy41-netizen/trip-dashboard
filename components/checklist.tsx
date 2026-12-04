@@ -3,13 +3,22 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ChecklistCategory, ChecklistItem } from "@/lib/trips";
 
-const CATEGORIES: ChecklistCategory[] = ["서류", "장비", "건강", "업무"];
+const CATEGORIES: ChecklistCategory[] = [
+  "서류",
+  "운전",
+  "장비",
+  "건강",
+  "결제",
+  "업무",
+];
 
 const CATEGORY_HINT: Record<ChecklistCategory, string> = {
   서류: "여권·입국카드·예약",
-  장비: "노트북·어댑터",
-  건강: "마스크·상비약",
-  업무: "결제·통신·자료",
+  운전: "면허·카드·보험",
+  장비: "어댑터·충전·수하물",
+  건강: "겉옷·상비약",
+  결제: "현장 결제·현금",
+  업무: "업무·자료",
 };
 
 function useChecklist(slug: string) {

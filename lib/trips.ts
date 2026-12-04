@@ -1,5 +1,10 @@
 export type TripStatus = "upcoming" | "active" | "completed";
 
+/** business = 출장, leisure = 여행 */
+export type TripKind = "business" | "leisure";
+
+export type TripPhase = "upcoming" | "active" | "completed";
+
 export type WeatherIconKind = "sun" | "cloud-sun" | "cloud" | "rain" | "haze";
 
 export type WeatherDay = {
@@ -12,9 +17,11 @@ export type WeatherDay = {
   precip: number;
   wind: string;
   note?: string;
+  /** 예보가 아니라 평년값일 때 "강수 x%" 대신 표시할 문구 */
+  precipLabel?: string;
 };
 
-export type PlaceRole = "hotel" | "partner" | "airport" | "station" | "food";
+export type PlaceRole = "hotel" | "partner" | "airport" | "station" | "rental" | "sight" | "food";
 
 export type Place = {
   role: PlaceRole;
@@ -47,7 +54,15 @@ export type Flight = {
   note?: string;
 };
 
-export type TimelineKind = "travel" | "meeting" | "meal" | "rest" | "buffer";
+export type TimelineKind =
+  | "travel"
+  | "drive"
+  | "checkin"
+  | "tour"
+  | "meeting"
+  | "meal"
+  | "rest"
+  | "buffer";
 
 export type TimelineItem = {
   time: string;
@@ -64,7 +79,13 @@ export type TimelineDay = {
   items: TimelineItem[];
 };
 
-export type ChecklistCategory = "서류" | "장비" | "건강" | "업무";
+export type ChecklistCategory =
+  | "서류"
+  | "운전"
+  | "장비"
+  | "건강"
+  | "결제"
+  | "업무";
 
 export type ChecklistItem = {
   id: string;
@@ -158,8 +179,78 @@ export type FoodGuide = {
   spots: FoodSpot[];
 };
 
+export type LodgingInfo = {
+  name: string;
+  nameLocal?: string;
+  bookingRef?: string;
+  addressLocal: string;
+  addressEn?: string;
+  phone: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  rooms: string;
+  roomDetail: string;
+  breakfast: string;
+  cancellation: string;
+  payment: string;
+  localTax: string;
+  parking?: string;
+  access?: string;
+  mapQuery?: string;
+  notes?: string[];
+};
+
+export type RentalCar = {
+  company: string;
+  bookingRef?: string;
+  carClass: string;
+  transmission?: string;
+  seats?: string;
+  luggageNote?: string;
+  pickup: string;
+  dropoff: string;
+  branch: {
+    name: string;
+    nameLocal?: string;
+    hours: string;
+    phone: string;
+    address: string;
+    access: string;
+    mapQuery?: string;
+  };
+  extras: { label: string; detail?: string }[];
+  insurance: { name: string; coverage: string[]; caution: string };
+  payment: {
+    prepaid: string;
+    onsite: string;
+    total: string;
+    deposit?: string;
+  };
+  cancellation: string;
+  documents: { icon: string; label: string; detail: string }[];
+};
+
+export type CostLine = {
+  label: string;
+  amount: string;
+  note?: string;
+};
+
+export type CostSummary = {
+  prepaid: CostLine[];
+  onsite: CostLine[];
+  prepaidTotal: string;
+  onsiteTotal: string;
+  grandTotal: string;
+  perPerson: string;
+  excluded: string[];
+  source: string;
+};
+
 export type Trip = {
   slug: string;
+  kind?: TripKind;
   destinationKo: string;
   destinationLocal: string;
   city: string;
@@ -171,6 +262,8 @@ export type Trip = {
   partnerName: string;
   summary: string;
   weather: {
+    /** 기본 "현지 날씨" — 평년값이면 "현지 기후" 등으로 바꿔 씁니다 */
+    title?: string;
     headline: string;
     source: string;
     days: WeatherDay[];
@@ -182,6 +275,9 @@ export type Trip = {
   checklist: ChecklistItem[];
   notes: NoteGroup[];
   links: TripLink[];
+  lodging?: LodgingInfo;
+  car?: RentalCar;
+  costs?: CostSummary;
   running?: RunningPlan;
   food?: FoodGuide;
 };
@@ -196,6 +292,22 @@ export function formatKoreanDate(iso: string): string {
 export function formatRange(start: string, end?: string): string {
   if (!end) return `${formatKoreanDate(start)} ~ 귀국일 미정`;
   return `${formatKoreanDate(start)} ~ ${formatKoreanDate(end)}`;
+}
+
+export function tripKindLabel(trip: Trip): string {
+  return trip.kind === "leisure" ? "여행" : "출장";
+}
+
+function kstTodayIso(): string {
+  const now = new Date(Date.now() + 9 * 3_600_000);
+  return now.toISOString().slice(0, 10);
+}
+
+/** 날짜 기준 진행 상태 — status 값이 지나도 목록 배지가 실제와 맞도록 */
+export function tripPhase(trip: Trip, today = kstTodayIso()): TripPhase {
+  if (trip.endDate && today > trip.endDate) return "completed";
+  if (today < trip.startDate) return "upcoming";
+  return "active";
 }
 
 export function nightsBetween(start: string, end?: string): number {
@@ -1583,6 +1695,740 @@ export const trips: Trip[] = [
       ],
     },
   },
+  {
+    slug: "yukuhashi-2027-03",
+    kind: "leisure",
+    destinationKo: "기타큐슈 · 유쿠하시",
+    destinationLocal: "北九州 · 行橋",
+    city: "Kitakyushu / Yukuhashi",
+    country: "일본",
+    startDate: "2027-03-22",
+    endDate: "2027-03-26",
+    status: "upcoming",
+    purpose: "장인어른과 친구분 4인 · 4박 5일 여행",
+    partnerName: "일행 4인",
+    summary:
+      "3/22(월) 인천 16:05 진에어 직항으로 기타큐슈에 도착해 공항에서 렌터카를 인수하고 유쿠하시로 이동, 호텔 루트인 유쿠하시에서 4박 합니다. 4명이 싱글룸 4실을 따로 쓰고, 3/26(금) 18:30편으로 귀국합니다. 사전 결제 2,420,581원, 현장 결제 약 532,036원으로 총 2,952,617원(1인 738,154원) 예상입니다. 항공·숙소·렌터카 모두 트립닷컴에서 확정됐고, 렌터카는 공항 터미널 안 카운터에서 인수·반납합니다.",
+    weather: {
+      title: "현지 기후 (평년값)",
+      headline: "3월 하순 평년 7℃ / 13℃ · 강수일 월 11일",
+      source:
+        "기타큐슈 3월 기후 평년값(1991–2020)입니다. 예보가 아니므로 실제 날씨와 다를 수 있고, 출발 1주 전부터 실제 예보를 확인해야 합니다.",
+      days: [
+        {
+          date: "2027-03-22",
+          label: "3/22 (월)",
+          condition: "평년 흐림·비 잦음",
+          icon: "cloud",
+          high: 13,
+          low: 7,
+          precip: 0,
+          precipLabel: "강수일 11일/월",
+          wind: "평년값",
+          note: "도착일 · 야간 이동",
+        },
+        {
+          date: "2027-03-23",
+          label: "3/23 (화)",
+          condition: "평년 흐림·비 잦음",
+          icon: "cloud-sun",
+          high: 13,
+          low: 7,
+          precip: 0,
+          precipLabel: "강수일 11일/월",
+          wind: "평년값",
+          note: "자유 일정",
+        },
+        {
+          date: "2027-03-24",
+          label: "3/24 (수)",
+          condition: "평년 흐림·비 잦음",
+          icon: "cloud",
+          high: 13,
+          low: 7,
+          precip: 0,
+          precipLabel: "강수일 11일/월",
+          wind: "평년값",
+          note: "자유 일정",
+        },
+        {
+          date: "2027-03-25",
+          label: "3/25 (목)",
+          condition: "평년 흐림·비 잦음",
+          icon: "cloud-sun",
+          high: 13,
+          low: 7,
+          precip: 0,
+          precipLabel: "강수일 11일/월",
+          wind: "평년값",
+          note: "오는편 온라인 체크인 시작",
+        },
+        {
+          date: "2027-03-26",
+          label: "3/26 (금)",
+          condition: "평년 흐림·비 잦음",
+          icon: "cloud",
+          high: 13,
+          low: 7,
+          precip: 0,
+          precipLabel: "강수일 11일/월",
+          wind: "평년값",
+          note: "귀국일 · 18:30 출발",
+        },
+      ],
+      alerts: [
+        "3월 하순 평년 최저 7℃·최고 13℃ — 아침·저녁은 7℃ 안팎이라 겉옷이 필요합니다",
+        "3월은 한 달에 11일쯤 비가 옵니다 — 우산과 방수 겉옷을 챙기세요",
+        "바닷바람이 차가워 체감은 더 낮습니다 — 골프·야외 일정은 바람막이까지",
+        "출발 1주 전부터 실제 예보를 확인하세요 — 이 카드는 예보가 아닌 평년값입니다",
+        "렌터카가 스노 타이어 미장착입니다 — 3월 하순에는 눈이 거의 없지만 산길은 서행",
+      ],
+    },
+    flights: [
+      {
+        direction: "outbound",
+        airline: "진에어",
+        airlineCode: "LJ",
+        flightNo: "LJ385",
+        date: "2027-03-22",
+        fromCode: "ICN",
+        fromName: "인천국제공항 제2터미널",
+        fromTime: "16:05",
+        toCode: "KKJ",
+        toName: "기타큐슈공항",
+        toTime: "17:30",
+        duration: "1시간 25분",
+        direct: true,
+        note: "직항 · 시차 없음(한국·일본 모두 UTC+9). 예약 ****2900 · 결제 1,308,800원(할인코드 -12,000원 적용). 수하물: 개인 소지품 1 + 휴대 10kg 1 + 무료 위탁 15kg/인. 온라인 체크인 3/21 16:05 ~ 3/22 14:35(무료 좌석 지정).",
+      },
+      {
+        direction: "return",
+        airline: "진에어",
+        airlineCode: "LJ",
+        flightNo: "LJ386",
+        date: "2027-03-26",
+        fromCode: "KKJ",
+        fromName: "기타큐슈공항",
+        toCode: "ICN",
+        toName: "인천국제공항 제2터미널",
+        fromTime: "18:30",
+        toTime: "20:05",
+        duration: "1시간 35분",
+        direct: true,
+        note: "직항 · 시차 없음. 온라인 체크인 3/25 18:30 ~ 3/26 17:00. 국제선 카운터가 크지 않아 16:30까지 도착해 체크인하는 편이 안전합니다.",
+      },
+    ],
+    places: [
+      {
+        role: "hotel",
+        name: "호텔 루트인 유쿠하시",
+        nameLocal: "ホテルルートイン行橋",
+        address: "3-chōme-5-8 Chūō, Yukuhashi, Fukuoka",
+        addressLocal: "〒824-0005 福岡県行橋市中央３丁目５−８",
+        phone: "+81-930-26-8711",
+        distance: "기타큐슈공항 20.3km / 차 약 25분",
+        note: "체크인 15:00 ~ 체크아웃 10:00 · 4박 · 싱글룸(금연) 4실 · 총 144실 · 주차 1박 500엔(32대 선착순, 15:00~10:00) · 유쿠하시역 도보 7분",
+        mapQuery: "ホテルルートイン行橋 福岡県行橋市中央3丁目5-8",
+      },
+      {
+        role: "airport",
+        name: "기타큐슈공항",
+        nameLocal: "北九州空港 (KKJ)",
+        address: "6 Kūkō Kitamachi, Kokuraminami Ward, Kitakyushu, Fukuoka",
+        addressLocal: "〒800-0306 福岡県北九州市小倉南区空港北町6番",
+        distance: "숙소에서 20.3km / 차 약 25분 (동규슈자동차도 경유·유료)",
+        note: "가는 편 도착지·오는 편 출발지 · 24시간 운영 · 국제선 터미널 1층에 렌터카 카운터",
+        mapQuery: "北九州空港",
+      },
+      {
+        role: "rental",
+        name: "닛산 렌터카 기타큐슈공항점",
+        nameLocal: "ニッサンレンタカー 北九州空港店",
+        address: "6 Kūkō Kitamachi, Kokuraminami Ward, Kitakyushu, Fukuoka",
+        addressLocal: "〒800-0306 福岡県北九州市小倉南区空港北町6 (北九州空港ターミナル内)",
+        phone: "+81-934-743-723",
+        distance: "터미널 내 카운터 · 도보 인수/반납",
+        note: "영업 08:00~20:00 · 예약 ****3444 · 세레나 동급 7인승 · 인수 3/22 19:00 / 반납 3/26 15:30",
+        mapQuery: "ニッサンレンタカー 北九州空港店",
+      },
+      {
+        role: "station",
+        name: "유쿠하시역",
+        nameLocal: "JR行橋駅 (日豊本線)",
+        distance: "호텔에서 도보 7분",
+        note: "호텔 주변 식당·편의점은 역 앞 상점가 쪽이 많습니다 · 코쿠라까지 특급 약 15분",
+        mapQuery: "JR行橋駅",
+      },
+    ],
+    timeline: [
+      {
+        date: "2027-03-22",
+        label: "3/22 (월) · 1일차 · 인천 출발 · 유쿠하시 도착",
+        items: [
+          {
+            time: "14:05",
+            title: "인천공항 제2터미널 도착",
+            detail: "LJ385 출발 2시간 전. 체크인·수하물 위탁(15kg/인)·보안검색",
+            place: "인천국제공항 (ICN T2)",
+            kind: "travel",
+          },
+          {
+            time: "16:05",
+            title: "LJ385 출발",
+            detail: "직항 1시간 25분 · 시차 없음",
+            place: "ICN T2 → KKJ",
+            kind: "travel",
+          },
+          {
+            time: "17:30",
+            title: "기타큐슈공항 도착",
+            detail: "입국심사·수하물 수취. Visit Japan Web QR을 미리 띄워 두기",
+            place: "기타큐슈공항 (KKJ)",
+            kind: "travel",
+          },
+          {
+            time: "18:20",
+            title: "렌터카 카운터로 이동",
+            detail: "터미널 내 닛산 렌터카 카운터(영업 08:00~20:00). 여권·운전면허·국제면허·주 운전자 명의 IC칩 카드 준비",
+            place: "KKJ 터미널 1층",
+            kind: "buffer",
+          },
+          {
+            time: "19:00",
+            title: "렌터카 인수 (닛산 세레나 동급)",
+            detail: "추가 운전자 2명·GPS·ETC 카드 포함. 차량 상태·연료 정책·스노 타이어 미장착 확인. 지점 보험 중복 가입 주의",
+            place: "닛산 렌터카 기타큐슈공항점",
+            kind: "drive",
+          },
+          {
+            time: "19:10",
+            title: "공항 → 유쿠하시 출발",
+            detail: "동규슈자동차도 경유 약 25분(20.3km, 유료·ETC). 좌측통행·내비 설정 확인",
+            place: "기타큐슈공항 → 호텔",
+            kind: "drive",
+          },
+          {
+            time: "19:40",
+            title: "호텔 도착 · 주차",
+            detail: "주차 1박 500엔, 32대 선착순(15:00~翌10:00). 만차면 인근 유료 주차장 안내",
+            place: "호텔 루트인 유쿠하시",
+            kind: "drive",
+          },
+          {
+            time: "20:00",
+            title: "체크인 (싱글룸 4실)",
+            detail: "4명 각 1실(금연). 현장 숙박세 JPY 200/인·박 = 4명 4박 JPY 3,200 별도 결제",
+            place: "호텔 루트인 유쿠하시",
+            kind: "checkin",
+          },
+          {
+            time: "20:30",
+            title: "저녁",
+            detail: "호텔에서 도보 7분 유쿠하시역 앞 상점가, 또는 공항에서 오는 길에 들르기",
+            place: "유쿠하시역 주변",
+            kind: "meal",
+          },
+        ],
+      },
+      {
+        date: "2027-03-23",
+        label: "3/23 (화) · 2일차 · 자유 일정",
+        draft: true,
+        items: [
+          {
+            time: "07:00",
+            title: "기상 · 아침",
+            detail: "조식은 예약에 불포함 — 현장에서 문의하거나 역 앞에서 해결",
+            kind: "meal",
+          },
+          {
+            time: "08:30",
+            title: "자유 일정",
+            detail: "골프·관광 등 확정 일정은 미정입니다. 정해지면 이 타임라인에 반영합니다",
+            kind: "tour",
+          },
+          {
+            time: "18:00",
+            title: "저녁",
+            kind: "meal",
+          },
+          {
+            time: "21:00",
+            title: "호텔 복귀",
+            kind: "rest",
+          },
+        ],
+      },
+      {
+        date: "2027-03-24",
+        label: "3/24 (수) · 3일차 · 자유 일정",
+        draft: true,
+        items: [
+          {
+            time: "08:00",
+            title: "아침",
+            kind: "meal",
+          },
+          {
+            time: "09:00",
+            title: "자유 일정",
+            detail: "확정 일정 미정 — 골프 라운드나 기타큐슈 시내 관광으로 채우는 날",
+            kind: "tour",
+          },
+          {
+            time: "18:30",
+            title: "저녁",
+            detail: "유쿠하시 시내 또는 코쿠라(특급 15분)",
+            kind: "meal",
+          },
+        ],
+      },
+      {
+        date: "2027-03-25",
+        label: "3/25 (목) · 4일차 · 자유 일정 · 귀국 준비",
+        draft: true,
+        items: [
+          {
+            time: "09:00",
+            title: "자유 일정",
+            detail: "확정 일정 미정",
+            kind: "tour",
+          },
+          {
+            time: "18:30",
+            title: "오는편 온라인 체크인 시작",
+            detail: "LJ386 온라인 체크인 3/25 18:30 ~ 3/26 17:00 — 4명 좌석 미리 지정",
+            kind: "buffer",
+          },
+          {
+            time: "20:00",
+            title: "짐 정리 · 주유 계획",
+            detail: "귀국일 10:00 체크아웃·15:30 반납 대비. 반납 전 주유할 주유소 위치 확인",
+            kind: "rest",
+          },
+        ],
+      },
+      {
+        date: "2027-03-26",
+        label: "3/26 (금) · 5일차 · 체크아웃 · 반납 · 귀국",
+        items: [
+          {
+            time: "08:30",
+            title: "기상 · 짐 정리",
+            detail: "객실 4실 퇴실 준비. 충전기·여권·지갑 마지막 확인",
+            kind: "rest",
+          },
+          {
+            time: "09:40",
+            title: "차량에 짐 적재",
+            detail: "24인치 캐리어 2개 기준 차량 — 골프백·추가 짐은 3열 폴딩으로 확보",
+            place: "호텔 주차장",
+            kind: "drive",
+          },
+          {
+            time: "10:00",
+            title: "체크아웃",
+            detail: "10:00 이전 체크아웃 · 숙박세 JPY 3,200 정산",
+            place: "호텔 루트인 유쿠하시",
+            kind: "checkin",
+          },
+          {
+            time: "10:30",
+            title: "유쿠하시 시내 자유 시간",
+            detail: "시간 여유 3시간 — 점심 겸 시내 이동",
+            kind: "tour",
+          },
+          {
+            time: "13:40",
+            title: "주유",
+            detail: "반납 조건 확인 후 만땅 주유 · 영수증 보관",
+            kind: "drive",
+          },
+          {
+            time: "14:20",
+            title: "공항으로 출발",
+            detail: "동규슈자동차도 경유 약 25분 — 15:00 전후 도착 목표",
+            kind: "drive",
+          },
+          {
+            time: "15:00",
+            title: "기타큐슈공항 도착 · 렌터카 반납",
+            detail: "터미널 내 카운터에 도보 반납(15:30 예약). 연료·차량 상태 확인 후 영수증 수령",
+            place: "닛산 렌터카 기타큐슈공항점",
+            kind: "drive",
+          },
+          {
+            time: "16:30",
+            title: "LJ386 체크인",
+            detail: "국제선 카운터 · 위탁 15kg/인 · 보안검색",
+            place: "기타큐슈공항 국제선",
+            kind: "travel",
+          },
+          {
+            time: "18:30",
+            title: "LJ386 출발",
+            detail: "직항 1시간 35분",
+            place: "KKJ → ICN T2",
+            kind: "travel",
+          },
+          {
+            time: "20:05",
+            title: "인천공항 도착",
+            detail: "입국심사·수하물 수취 후 귀가",
+            place: "인천국제공항 (ICN T2)",
+            kind: "travel",
+          },
+        ],
+      },
+    ],
+    checklist: [
+      {
+        id: "passport",
+        label: "여권 원본 (4명)",
+        detail: "유효기간 6개월 이상 · 전원 확인",
+        category: "서류",
+      },
+      {
+        id: "idp",
+        label: "국제운전면허증 (1949 제네바 협약)",
+        detail: "출발 전 도로교통공단에서 발급 · 1년 유효",
+        category: "서류",
+      },
+      {
+        id: "license",
+        label: "한국 운전면허증 원본",
+        detail: "국제면허와 함께 지참 — 국제면허만으로는 인수 불가",
+        category: "서류",
+      },
+      {
+        id: "booking",
+        label: "예약 확인서 오프라인 저장",
+        detail: "항공 ****2900 · 호텔 ****5443 · 렌터카 ****3444 (끝 4자리만 저장)",
+        category: "서류",
+      },
+      {
+        id: "vjw",
+        label: "Visit Japan Web 등록 (4명)",
+        detail: "입국·세관 QR을 출발 전에 캡처 — 공항 와이파이에 의존하지 않기",
+        category: "서류",
+      },
+      {
+        id: "driver-card",
+        label: "주 운전자 명의 IC칩 신용카드",
+        detail: "유니온페이 불가 · 인수 시 제시 · 보증금 없음",
+        category: "운전",
+      },
+      {
+        id: "extra-drivers",
+        label: "추가 운전자 2명 등록 확인",
+        detail: "예약에 포함 — 인수 시 면허증 확인",
+        category: "운전",
+      },
+      {
+        id: "etc",
+        label: "ETC 카드·내비게이션",
+        detail: "렌터카에 포함 1장 · 통행료는 별도 정산",
+        category: "운전",
+      },
+      {
+        id: "insurance",
+        label: "렌터카 보험 중복 가입 주의",
+        detail: "트립닷컴 RentalCover 가입 완료 — 지점 권유 보험은 거절",
+        category: "운전",
+      },
+      {
+        id: "fuel",
+        label: "연료 정책 확인",
+        detail: "인수 시 주유 조건 확인 · 반납 전 만땅",
+        category: "운전",
+      },
+      {
+        id: "adapter",
+        label: "100V 돼지코 어댑터",
+        detail: "일본은 A형 콘센트 · 100V",
+        category: "장비",
+      },
+      {
+        id: "charger",
+        label: "차량용 충전기·케이블",
+        detail: "렌터카에 USB 충전이 없는 경우 대비",
+        category: "장비",
+      },
+      {
+        id: "luggage",
+        label: "캐리어·골프백 적재 확인",
+        detail: "세레나 7인승 3열 폴딩 — 4인 짐과 골프백 동시 적재 여유 확인",
+        category: "장비",
+      },
+      {
+        id: "esim",
+        label: "로밍 또는 eSIM",
+        detail: "4명 데이터 · 내비게이션용으로 최소 1대는 넉넉히",
+        category: "장비",
+      },
+      {
+        id: "meds",
+        label: "상비약",
+        detail: "소화제·진통제·밴드",
+        category: "건강",
+      },
+      {
+        id: "jacket",
+        label: "겉옷·바람막이",
+        detail: "평년 7~13℃ · 아침저녁 쌀쌀",
+        category: "건강",
+      },
+      {
+        id: "cash",
+        label: "엔화 현장 결제분",
+        detail: "렌트 잔금 JPY 61,600 + 숙박세 JPY 3,200 + 주차 4박 JPY 2,000",
+        category: "결제",
+      },
+      {
+        id: "toll",
+        label: "통행료·주유비 예산",
+        detail: "비용 합계에 미포함 — ETC·주유 별도",
+        category: "결제",
+      },
+    ],
+    notes: [
+      {
+        title: "항공",
+        icon: "✈️",
+        items: [
+          "가는 편 LJ385 ICN T2 16:05 → KKJ 17:30 (직항 1시간 25분, 시차 없음)",
+          "오는 편 LJ386 KKJ 18:30 → ICN T2 20:05 (직항 1시간 35분)",
+          "수하물: 개인 소지품 1 + 휴대 10kg 1 + 무료 위탁 15kg/인 — 4명 합산 아님, 1인 기준",
+          "온라인 체크인: 가는 편 3/21 16:05~3/22 14:35, 오는 편 3/25 18:30~3/26 17:00",
+          "예약 ****2900 · 1,308,800원 결제 완료(할인 -12,000원 적용)",
+        ],
+      },
+      {
+        title: "숙소",
+        icon: "🏨",
+        items: [
+          "호텔 루트인 유쿠하시 — 3/22 15:00 이후 체크인, 3/26 10:00 이전 체크아웃(4박)",
+          "싱글룸(금연) 4실 · 각 스몰 더블침대 1개 · 1인 1실",
+          "조식 불포함 — 현장에서 문의·추가 가능",
+          "사전 결제 951,816원 + 현장 숙박세 JPY 3,200(1인 1박 200엔 × 4명 × 4박)",
+          "무료 취소 2027-03-18 23:59 이전(현지 시간) — 이후에는 취소 수수료",
+          "주차 1박 500엔(4박 2,000엔) · 32대 선착순 · 15:00~翌 10:00",
+        ],
+      },
+      {
+        title: "렌터카",
+        icon: "🚐",
+        items: [
+          "닛산 세레나 또는 동급 — 중형 비즈니스 7인승, 오토",
+          "3/22 19:00 기타큐슈공항점 인수 → 3/26 15:30 반납 (터미널 내 카운터, 도보)",
+          "추가 운전자 2명 · GPS · ETC 카드 1장 포함 / 스노 타이어 미장착",
+          "트립닷컴 렌터카 보험(RentalCover) 가입 — 유리창·타이어·긴급출동·휴차료·자기부담금 면책",
+          "총 665,729원 = 선결제 159,965원 + 현장 JPY 61,600(약 505,764원) · 보증금 없음",
+          "무료 취소 3/22 19:00 이전 · 24인치 캐리어 2개 기준이라 골프백 적재는 인수 시 확인",
+        ],
+      },
+      {
+        title: "운전·교통",
+        icon: "🛣️",
+        items: [
+          "일본은 좌측통행 — 첫 운전이면 공항 주차장에서 잠깐 감각 익히기",
+          "국제운전면허증(1949 제네바 협약) + 한국 면허증 원본 + 여권 3종 모두 필요",
+          "주 운전자 명의 IC칩 신용카드 필수 — 유니온페이 불가, 보증금은 없음",
+          "공항↔호텔 20.3km·약 25분, 동규슈자동차도 유료(ETC 카드 포함)",
+          "고속도로 통행료·주유비는 비용 합계에 미포함 — 별도 정산",
+        ],
+      },
+      {
+        title: "입국·서류",
+        icon: "🛂",
+        items: [
+          "한국 여권은 일본 단기체류 비자 면제(90일 이내) — 관광 목적",
+          "Visit Japan Web에 4명을 미리 등록하고 입국·세관 QR을 캡처",
+          "여권 유효기간 6개월 이상 확인 — 2027년 3월 기준",
+          "숙소 투숙 시 여권 제시 — 4실 모두 체크인 시 필요",
+          "예약 확인서는 PDF·캡처로 폰에 저장(와이파이 없이도 열리게)",
+        ],
+      },
+      {
+        title: "비용",
+        icon: "💴",
+        items: [
+          "사전 결제 2,420,581원 (항공 1,308,800 + 호텔 951,816 + 렌터카 159,965)",
+          "현장 결제 약 532,036원 (렌트 잔금 JPY 61,600 + 숙박세 JPY 3,200)",
+          "총 예상 2,952,617원 · 1인 약 738,154원",
+          "주차 4박 JPY 2,000, 주유·ETC 통행료·식비·골프비는 별도",
+          "엔화 현장 결제분 원화는 트립닷컴 표시 환산액이라 환율에 따라 달라짐",
+        ],
+      },
+      {
+        title: "현지",
+        icon: "🌤️",
+        items: [
+          "3월 하순 평년 7~13℃ · 한 달에 11일쯤 비 — 우산과 방수 겉옷",
+          "유쿠하시는 기타큐슈 남쪽 조용한 도시 — 식당·편의점은 역 앞 상점가 쪽",
+          "코쿠라까지 특급 약 15분 — 저녁 외식 반경을 넓힐 수 있음",
+          "일본 주유소는 셀프·풀서비스가 섞여 있으니 '만땅(満タン)'을 확실히",
+          "긴급: 경찰 110 · 구급·화재 119",
+        ],
+      },
+    ],
+    links: [
+      {
+        label: "Visit Japan Web",
+        href: "https://services.digital.go.jp/en/visit-japan-web/",
+        note: "입국·세관 QR 사전 등록 (무료)",
+      },
+      {
+        label: "기타큐슈공항",
+        href: "https://www.kitakyu-air.jp/",
+        note: "국제선 운항·터미널 안내",
+      },
+      {
+        label: "호텔 루트인 유쿠하시",
+        href: "https://www.route-inn.co.jp/hotel_list/fukuoka/index_hotel_id_510/",
+        note: "공식 사이트 · 주차·조식 안내",
+      },
+      {
+        label: "닛산 렌터카",
+        href: "https://nissan-rentacar.com/",
+        note: "차종·지점 안내",
+      },
+      {
+        label: "숙소 지도",
+        href: "https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%86%E3%83%AB%E3%83%AB%E3%83%BC%E3%83%88%E3%82%A4%E3%83%B3%E8%A1%8C%E6%A9%8B",
+        note: "유쿠하시역·주변 식당",
+      },
+      {
+        label: "기타큐슈공항 가는 길",
+        href: "https://www.google.com/maps/dir/?api=1&origin=%E3%83%9B%E3%83%86%E3%83%AB%E3%83%AB%E3%83%BC%E3%83%88%E3%82%A4%E3%83%B3%E8%A1%8C%E6%A9%8B&destination=%E5%8C%97%E4%B9%9D%E5%B7%9E%E7%A9%BA%E6%B8%AF&travelmode=driving",
+        note: "호텔 → 공항 약 25분",
+      },
+    ],
+    lodging: {
+      name: "호텔 루트인 유쿠하시",
+      nameLocal: "ホテルルートイン行橋",
+      bookingRef: "****5443",
+      addressLocal: "〒824-0005 福岡県行橋市中央３丁目５−８",
+      addressEn: "3-chōme-5-8 Chūō, Yukuhashi, Fukuoka",
+      phone: "+81-930-26-8711",
+      checkIn: "2027-03-22(월) 15:00 이후",
+      checkOut: "2027-03-26(금) 10:00 이전",
+      nights: 4,
+      rooms: "싱글룸(금연) 4실",
+      roomDetail: "1인 1실 · 스몰 더블침대 1개 · 정원 1인/실",
+      breakfast: "불포함 — 현장 문의",
+      cancellation: "2027-03-18(목) 23:59 이전 무료 취소 (현지 시간)",
+      payment: "951,816원 사전 결제 완료",
+      localTax: "현장 숙박세 JPY 3,200 별도 (1인 1박 200엔 × 4명 × 4박)",
+      parking: "1박 500엔 · 32대 선착순 · 15:00~翌 10:00",
+      access: "기타큐슈공항에서 차 약 25분 · 유쿠하시역 도보 7분",
+      mapQuery: "ホテルルートイン行橋 福岡県行橋市中央3丁目5-8",
+      notes: [
+        "총 144실 — 4실을 4명이 1인 1실로 사용",
+        "조식은 예약에 없음 — 체크인 때 추가 가능 여부 확인",
+        "4박 내내 같은 방이면 짐을 풀어 두고 지낼 수 있음",
+      ],
+    },
+    car: {
+      company: "닛산 렌터카 (트립닷컴 예약)",
+      bookingRef: "****3444",
+      carClass: "닛산 세레나 또는 동급",
+      transmission: "오토",
+      seats: "중형 비즈니스 7인승",
+      luggageNote: "24인치 캐리어 2개 기준 표기 — 골프백·추가 짐 적재는 인수 시 확인",
+      pickup: "2027-03-22(월) 19:00",
+      dropoff: "2027-03-26(금) 15:30",
+      branch: {
+        name: "Kitakyushu Airport 지점",
+        nameLocal: "ニッサンレンタカー 北九州空港店",
+        hours: "08:00~20:00",
+        phone: "+81-934-743-723",
+        address: "6 Kūkō Kitamachi, Kokuraminami Ward, Kitakyushu, Fukuoka 800-0306",
+        access: "기타큐슈공항 터미널 1층, 입국장 정면 카운터 · 도보 인수/반납",
+        mapQuery: "ニッサンレンタカー 北九州空港店",
+      },
+      extras: [
+        { label: "추가 운전자 2명", detail: "예약에 포함" },
+        { label: "GPS 내비게이션", detail: "일본어/영어" },
+        { label: "ETC 카드 1장", detail: "통행료 별도 정산" },
+        { label: "스노 타이어", detail: "미장착" },
+      ],
+      insurance: {
+        name: "트립닷컴 렌터카 보험 (RentalCover)",
+        coverage: ["유리창·타이어", "긴급출동", "휴차료", "자기부담금 면책"],
+        caution:
+          "가입 완료 — 인수 시 지점에서 중복 보험 가입을 권유받을 수 있으니 필요한 부분만 확인하고 거절하세요.",
+      },
+      payment: {
+        prepaid: "159,965원 온라인 선결제 완료",
+        onsite: "JPY 61,600 (약 505,764원) 지점 결제",
+        total: "665,729원",
+        deposit: "보증금 없음",
+      },
+      cancellation: "2027-03-22(월) 19:00 인수 시간 이전 무료 취소",
+      documents: [
+        {
+          icon: "🛂",
+          label: "유효한 여권 원본",
+          detail: "운전자 전원",
+        },
+        {
+          icon: "🪪",
+          label: "한국 운전면허증 + 국제운전면허증",
+          detail: "국제면허는 1949년 제네바 협약 기준",
+        },
+        {
+          icon: "💳",
+          label: "주 운전자 명의 IC칩 신용카드",
+          detail: "유니온페이 불가",
+        },
+      ],
+    },
+    costs: {
+      prepaid: [
+        {
+          label: "항공 (진에어 LJ385/LJ386 · 4인)",
+          amount: "1,308,800원",
+          note: "할인코드 -12,000원 적용 · ****2900",
+        },
+        {
+          label: "호텔 루트인 유쿠하시 4박 4실",
+          amount: "951,816원",
+          note: "****5443 · 현장 숙박세 별도",
+        },
+        {
+          label: "렌터카 선결제",
+          amount: "159,965원",
+          note: "****3444 · 잔금은 현장 결제",
+        },
+      ],
+      onsite: [
+        {
+          label: "렌터카 잔금",
+          amount: "JPY 61,600",
+          note: "약 505,764원 · 지점 카드 결제",
+        },
+        {
+          label: "호텔 숙박세",
+          amount: "JPY 3,200",
+          note: "약 26,272원 · 1인 1박 200엔",
+        },
+      ],
+      prepaidTotal: "2,420,581원",
+      onsiteTotal: "약 532,036원",
+      grandTotal: "약 2,952,617원",
+      perPerson: "약 738,154원",
+      excluded: [
+        "주차 4박 JPY 2,000 (약 16,400원)",
+        "주유비",
+        "ETC 고속도로 통행료",
+        "식비",
+        "골프비",
+      ],
+      source:
+        "트립닷컴 2026-12-04 확정 메일 기준입니다. 엔화 현장 결제분의 원화는 트립닷컴 표시 환산액이라 환율에 따라 달라집니다.",
+    },
+  },
 ];
 
 export function getTrip(slug: string): Trip | undefined {
@@ -1590,5 +2436,12 @@ export function getTrip(slug: string): Trip | undefined {
 }
 
 export function getUpcomingTrip(): Trip | undefined {
-  return trips.find((trip) => trip.status === "upcoming" || trip.status === "active");
+  const today = kstTodayIso();
+  return trips
+    .filter(
+      (trip) =>
+        (trip.status === "upcoming" || trip.status === "active") &&
+        !(trip.endDate && trip.endDate < today),
+    )
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
 }

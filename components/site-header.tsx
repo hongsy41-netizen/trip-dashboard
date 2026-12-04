@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const nav = [
   { href: "/", label: "대시보드" },
-  { href: "/trips", label: "출장" },
+  { href: "/trips", label: "트립" },
 ];
 
 export function SiteHeader() {

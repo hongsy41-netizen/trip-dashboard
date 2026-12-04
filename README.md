@@ -1,11 +1,11 @@
 # Trip Dashboard
 
-출장 일정·날씨·현지 정보를 한 곳에서 보는 개인 대시보드입니다.
+여행·출장 일정·예약·비용을 한 곳에서 보는 개인 대시보드입니다.
 Next.js(App Router) 정적 export 결과물을 GitHub Pages에 배포합니다.
 
 - 대시보드: `/`
-- 출장 목록: `/trips`
-- 출장 상세: `/trips/<slug>` (러닝 코스 지도·고저도·맛집 지도 포함)
+- 여행·출장 목록: `/trips`
+- 상세: `/trips/<slug>` (항공·숙소·렌터카·비용·러닝 코스 지도·맛집 지도)
 
 ## 로컬 실행
 
@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 > `.github/workflows/deploy.yml`로 옮기고 `gh auth refresh -s workflow`로
 > 토큰에 `workflow` 스코프를 추가한 뒤 push 하세요.
 
-## 출장 추가 / 수정
+## 여행·출장 추가 / 수정
 
 모든 콘텐츠는 [`lib/trips.ts`](lib/trips.ts)의 `trips` 배열에서 관리합니다.
 항목을 추가하면 목록과 상세 페이지가 자동 생성됩니다(`generateStaticParams`).
@@ -80,6 +80,31 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 }
 ```
 
+### 숙소·렌터카·비용 섹션 (선택)
+
+여행(`kind: "leisure"`)처럼 숙소·렌터카·비용 정산을 따로 보여 줘야 할 때는 다음 필드를 씁니다.
+없으면 해당 섹션이 그대로 빠집니다.
+
+```ts
+kind: "business" | "leisure",   // 목록·상세의 "출장"/"여행" 표기
+lodging: { name, nameLocal?, bookingRef?, addressLocal, addressEn?, phone,
+           checkIn, checkOut, nights, rooms, roomDetail, breakfast,
+           cancellation, payment, localTax, parking?, access?, mapQuery?, notes? },
+car: { company, bookingRef?, carClass, transmission?, seats?, luggageNote?,
+       pickup, dropoff, branch: { name, nameLocal?, hours, phone, address, access, mapQuery? },
+       extras: [{ label, detail? }],
+       insurance: { name, coverage[], caution },
+       payment: { prepaid, onsite, total, deposit? }, cancellation,
+       documents: [{ icon, label, detail }] },
+costs: { prepaid: [{ label, amount, note? }], onsite: [{ label, amount, note? }],
+         prepaidTotal, onsiteTotal, grandTotal, perPerson,
+         excluded[], source },
+```
+
+낮은 비용·환불 조건처럼 돈이 걸린 값은 확정 메일 기준으로 적고, 엔화를 원화로
+환산한 값은 "약"을 붙입니다(환율 변동). `tripPhase()`는 날짜로 진행 상태를 계산해
+지난 여행이 홈의 NEXT TRIP으로 남지 않게 합니다.
+
 ### 맛집 지도
 
 - 지도: `components/food-map.tsx` (Leaflet + Esri Light Gray, 클라이언트 전용).
@@ -114,9 +139,9 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 
 ```
 app/
-  page.tsx                 대시보드 (다음 출장 요약)
-  trips/page.tsx           출장 목록
-  trips/[slug]/page.tsx    출장 상세 (항공·날씨·위치·맛집·러닝·일정·체크리스트)
+  page.tsx                 대시보드 (다음 여행·출장 요약)
+  trips/page.tsx           여행·출장 목록
+  trips/[slug]/page.tsx    상세 (항공·숙소·렌터카·비용·날씨·위치·맛집·러닝·일정)
 components/
   ui.tsx                   Card / SectionTitle / Badge / Stat
   countdown.tsx            D-day 계산 (클라이언트)
@@ -126,8 +151,9 @@ components/
   running-section.tsx      러닝 섹션 (코스 선택 상태 공유)
   food-map.tsx             맛집 지도 (Leaflet, 클라이언트)
   food-section.tsx         맛집 섹션 (지도 + 메뉴/가격 카드)
+  booking-sections.tsx     숙소·렌터카·비용 정산 섹션
   elevation-profile.tsx    고저도 SVG 차트
-lib/trips.ts               출장 데이터 + 타입
+lib/trips.ts               여행·출장 데이터 + 타입
 scripts/deploy.ps1         gh-pages 배포 스크립트 (Windows)
 docs/deploy-actions.yml.example  Actions 방식으로 전환할 때 참고
 private/details.md         실제 방문처·연락처 정보 (gitignore, 커밋 금지)
@@ -142,6 +168,8 @@ private/details.md         실제 방문처·연락처 정보 (gitignore, 커밋
 | 투숙 호텔·주소 | 공개 | 사용자가 직접 지정한 출장 숙소 |
 | 항공편명 | 공개 | MU2990 / MU2989 |
 | 방문 고객사 | 비공개 | `고객사 A`로 표기, 상호·주소·연락처는 `private/details.md` |
+| 예약번호 | **끝 4자리만** | `****2900` / `****5443` / `****3444` |
+| 일행 실명·생년월일 | **비공개** | "일행 4인"처럼 인원만 표기 |
 | 여권번호·전화번호·계좌·자택 주소 | **절대 비공개** | 어떤 파일에도 커밋 금지 |
 
 `private/` 디렉터리는 `.gitignore`로 제외되어 있습니다.

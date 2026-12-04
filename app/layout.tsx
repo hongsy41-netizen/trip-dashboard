@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
   title: "Trip Dashboard",
-  description: "출장 일정·날씨·현지 정보를 한 곳에서 관리하는 개인 대시보드",
+  description: "여행·출장 일정·예약·비용을 한 곳에서 관리하는 개인 대시보드",
 };
 
 export default function RootLayout({
