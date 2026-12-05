@@ -285,6 +285,31 @@ export type GolfPlan = {
   morningTips?: { title: string; items: string[] };
 };
 
+export type WalkingRestaurant = {
+  id: string;
+  name: string;
+  nameLocal: string;
+  cuisine: string;
+  walkLabel: string;
+  rating?: string;
+  reviews?: string;
+  hours?: string;
+  closed?: string;
+  openDuringStay?: string;
+  badges?: string[];
+  note: string;
+  addressLocal: string;
+  mapsUrl: string;
+};
+
+export type WalkingFoodGuide = {
+  title: string;
+  summary: string;
+  tips: string[];
+  source: string;
+  spots: WalkingRestaurant[];
+};
+
 export type CostLine = {
   label: string;
   amount: string;
@@ -335,6 +360,7 @@ export type Trip = {
   running?: RunningPlan;
   food?: FoodGuide;
   golf?: GolfPlan;
+  walkingFood?: WalkingFoodGuide;
 };
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -2803,6 +2829,133 @@ export const trips: Trip[] = [
           "70대 일행 — 카트를 이용하고 중간중간 물과 휴식을 챙기며 무리하지 마세요.",
         ],
       },
+    },
+    walkingFood: {
+      title: "호텔에서 걸어갈 만한 식당 7곳",
+      summary:
+        "돈까스 · 장어덮밥 · 이자카야 · 샤브샤브 · 가이세키 · 야키니쿠 — 모두 호텔에서 도보 1~10분입니다.",
+      tips: [
+        "저녁은 18:00~18:30에 시작하면 20:00 전후로 여유 있게 돌아올 수 있습니다.",
+        "현금만 받는 집(돈까스 시게미츠)이 있으니 엔화를 넉넉히 준비하세요.",
+        "우나기 치쿠에이·히토츠바키는 자리가 적어 하루 전 예약을 권합니다.",
+        "이자카야는 호리고타츠(좌식) 개인실이 많습니다 — 무릎이 불편하면 테이블석을 요청하세요.",
+        "3/22 도착일은 20:30 저녁이라 문 닫는 집이 많습니다 — 호텔 바로 앞 미야지(22:00까지)·와카미즈(23:00까지)가 안전합니다.",
+      ],
+      source:
+        "2026-11-15 Google Maps·매장 정보 조회 기준입니다. 영업시간·휴무는 바뀔 수 있으니 방문 전에 확인하세요. 평점은 조회 시점 값입니다.",
+      spots: [
+        {
+          id: "shigemitsu",
+          name: "돈까스 시게미츠",
+          nameLocal: "とんかつ しげみつ",
+          cuisine: "돈까스 노포",
+          walkLabel: "도보 2분",
+          rating: "4.4",
+          reviews: "214",
+          hours: "12:00~13:00 · 18:00~21:00 (일요일은 18:00~21:00만)",
+          closed: "수·목 휴무",
+          openDuringStay: "3/23(화) · 3/26(금)",
+          badges: ["현금만", "점심 40식 한정"],
+          note: "40년 넘게 노부부가 운영하는 돈까스 노포. 점심은 하루 40식 한정이라 오픈 직후에 가세요.",
+          addressLocal: "福岡県行橋市中央2-15-19",
+          mapsUrl: "https://maps.google.com/?cid=4915597240336520448",
+        },
+        {
+          id: "chikuei",
+          name: "우나기 치쿠에이",
+          nameLocal: "うなぎ 竹栄",
+          cuisine: "장어덮밥 · 히츠마부시",
+          walkLabel: "도보 10분 · 택시 3분",
+          rating: "4.8",
+          reviews: "34",
+          hours: "11:00~15:00 · 17:00~21:00",
+          closed: "화요일 휴무",
+          openDuringStay: "3/22(월) · 3/24(수) · 3/25(목) · 3/26(금)",
+          badges: ["예약 권장"],
+          note: "아이치현산 장어 우나주·히츠마부시. 장어를 안 드시는 분을 위한 와규 히츠마부시도 있습니다.",
+          addressLocal: "福岡県行橋市行事7-2-5",
+          mapsUrl: "https://maps.google.com/?cid=5621201898004391982",
+        },
+        {
+          id: "wakamizu",
+          name: "와카미즈",
+          nameLocal: "和食処 若水",
+          cuisine: "해산물 · 사케 이자카야",
+          walkLabel: "도보 2분",
+          rating: "4.5",
+          reviews: "92",
+          hours: "17:30~23:00",
+          closed: "일요일 휴무",
+          openDuringStay: "체류 중 매일 (3/22~3/26)",
+          badges: ["개인실"],
+          note: "제철 사시미·금태 소금구이·차완무시가 호평인 일식 이자카야. 개인실이 있어 조용히 한잔하기 좋습니다.",
+          addressLocal: "福岡県行橋市中央3-2-22",
+          mapsUrl: "https://maps.google.com/?cid=1445369790026002781",
+        },
+        {
+          id: "miyaji",
+          name: "미야지 유쿠하시점",
+          nameLocal: "地頭鶏専門居酒屋 みやぢ",
+          cuisine: "닭요리 · 이자카야",
+          walkLabel: "도보 1~2분",
+          rating: "4.2",
+          reviews: "47",
+          hours: "18:00~22:00 (일요일 ~21:00)",
+          closed: "없음 (연중무휴)",
+          openDuringStay: "체류 중 매일 (3/22~3/26)",
+          badges: ["호텔 바로 앞"],
+          note: "미야자키 토종닭 숯불구이와 치킨난반. 호텔 바로 앞이라 늦게까지 드시고 들어오기 좋습니다.",
+          addressLocal: "福岡県行橋市中央3-2-7",
+          mapsUrl: "https://maps.google.com/?cid=260081678227626850",
+        },
+        {
+          id: "hanatare",
+          name: "에가오야 하나타레",
+          nameLocal: "笑顔やハナタレ",
+          cuisine: "돼지고기 샤브샤브 · 이자카야",
+          walkLabel: "도보 3분",
+          rating: "4.0",
+          reviews: "82",
+          hours: "18:00~23:00",
+          closed: "부정기 휴무",
+          openDuringStay: "방문 전 확인",
+          badges: ["개인실 · 호리고타츠", "샤브샤브 코스"],
+          note: "돼지고기 샤브샤브 코스와 야키토리. 다리를 내려앉는 호리고타츠 개인실이 있습니다.",
+          addressLocal: "福岡県行橋市大橋3-5-4 2F",
+          mapsUrl: "https://maps.google.com/?cid=6630829868722567211",
+        },
+        {
+          id: "hitotsubaki",
+          name: "히토츠바키 유쿠하시점",
+          nameLocal: "一椿 行橋店",
+          cuisine: "가이세키 · 복어 · 일식 정식",
+          walkLabel: "도보 2분",
+          rating: "4.0",
+          reviews: "145",
+          hours: "11:30~14:30 · 17:00~21:30",
+          closed: "월·화 휴무",
+          openDuringStay: "3/24(수) · 3/25(목) · 3/26(금)",
+          badges: ["전석 금연", "개인실"],
+          note: "점심 정식부터 저녁 가이세키·복어 코스까지. 하루쯤 근사하게 드시기 좋습니다.",
+          addressLocal: "福岡県行橋市神田町2-21",
+          mapsUrl: "https://maps.google.com/?cid=18151890058258668423",
+        },
+        {
+          id: "toraya",
+          name: "TORAYA (토라야)",
+          nameLocal: "焼肉 TORAYA",
+          cuisine: "미야자키규 야키니쿠",
+          walkLabel: "도보 7분",
+          rating: "4.1",
+          hours: "점심·저녁 영업 (시간 미확인)",
+          closed: "화요일 휴무",
+          openDuringStay: "3/22(월) · 3/24(수) · 3/25(목) · 3/26(금)",
+          badges: ["고기 요리 대안"],
+          note: "미야자키규 야키니쿠. 유쿠하시에 스키야키 전문점이 없어 고기 요리 대안으로 좋습니다.",
+          addressLocal: "福岡県行橋市西宮市4-1-1",
+          mapsUrl: "https://maps.google.com/?cid=2361278253270568200",
+        },
+      ],
     },
     costs: {
       prepaid: [

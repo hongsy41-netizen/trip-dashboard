@@ -101,9 +101,17 @@ costs: { prepaid: [{ label, amount, note? }], onsite: [{ label, amount, note? }]
          excluded[], source },
 golf: {                       // 선택 항목
   summary, tip, source,
-  rounds: [{ date, course, courseLocal?, addressLocal?, teeTime, start?: "OUT" | "IN",
+  rounds: [{ date, course, courseLocal?, addressLocal?, phone?, teeTime, start?: "OUT" | "IN",
              plan, planLocal?, pricePerPerson, priceTotal?, payment, bookingRef?,
              drive?, cancellation, notes?[], mapQuery?, status?: "confirmed" | "pending" }],
+  guide?: { title, intro, steps[{ no, title, detail }], cautions[] },
+  phrases?: [{ jp, ko, when }],
+  morningTips?: { title, items[] },
+},
+walkingFood: {                // 선택 항목 — 호텔 도보권 식당
+  title, summary, tips[], source,
+  spots: [{ id, name, nameLocal, cuisine, walkLabel, rating?, reviews?, hours?,
+            closed?, openDuringStay?, badges?[], note, addressLocal, mapsUrl }],
 },
 ```
 
@@ -159,6 +167,7 @@ components/
   food-section.tsx         맛집 섹션 (지도 + 메뉴/가격 카드)
   booking-sections.tsx     숙소·렌터카·비용 정산 섹션
   golf-section.tsx         골프 라운드 섹션 (티오프·요금·취소 조건)
+  walking-food-section.tsx 호텔 도보권 식당 섹션 (도보 시간·휴무·지도)
   elevation-profile.tsx    고저도 SVG 차트
 lib/trips.ts               여행·출장 데이터 + 타입
 scripts/deploy.ps1         gh-pages 배포 스크립트 (Windows)

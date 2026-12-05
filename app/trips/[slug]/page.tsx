@@ -8,6 +8,7 @@ import { Checklist } from "@/components/checklist";
 import { RunningSection } from "@/components/running-section";
 import { FoodSection } from "@/components/food-section";
 import { GolfSection, GolfGuideSection, GolfMorningTips, GolfPhraseSection } from "@/components/golf-section";
+import { WalkingFoodSection } from "@/components/walking-food-section";
 import {
   LodgingSection,
   RentalCarSection,
@@ -376,6 +377,12 @@ export default async function TripDetailPage({
       {trip.golf?.morningTips ? (
         <div className="mt-5">
           <GolfMorningTips tips={trip.golf.morningTips} />
+        </div>
+      ) : null}
+
+      {trip.walkingFood ? (
+        <div className="mt-5" id="food">
+          <WalkingFoodSection guide={trip.walkingFood} />
         </div>
       ) : null}
 
