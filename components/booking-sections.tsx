@@ -308,6 +308,14 @@ export function CostSection({ costs }: { costs: CostSummary }) {
               {costs.prepaidTotal}
             </span>
           </div>
+          {costs.prepaidPerPerson ? (
+            <div className="mt-1 flex items-center justify-between">
+              <span className="text-[11px] tracking-wider text-slate-500">1인</span>
+              <span className="font-mono text-sm font-semibold text-slate-800">
+                {costs.prepaidPerPerson}
+              </span>
+            </div>
+          ) : null}
         </div>
 
         <div className="rounded-xl border border-line bg-panel-2 px-4 py-4">
@@ -351,6 +359,11 @@ export function CostSection({ costs }: { costs: CostSummary }) {
         <div className="text-right">
           <p className="text-[11px] uppercase tracking-wider text-slate-500">1인당</p>
           <p className="mt-1 font-mono text-lg font-semibold text-mint">{costs.perPerson}</p>
+          {costs.prepaidPerPerson ? (
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              사전 결제분 1인 {costs.prepaidPerPerson} 포함
+            </p>
+          ) : null}
         </div>
       </div>
 
