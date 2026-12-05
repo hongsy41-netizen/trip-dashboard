@@ -41,12 +41,7 @@ function pinHtml(spot: TripMapSpot): string {
 
 function labelHtml(spot: TripMapSpot): string {
   const color = KIND_COLOR[spot.kind];
-  return `<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-grid;place-items:center;width:17px;height:17px;border-radius:999px;background:${color};color:#fff;font:800 10px/1 sans-serif">${spot.order}</span><span style="font-weight:800;color:#0f172a">${spot.name}</span><span style="font-weight:600;color:#64748b">${spot.caption}</span></span>`;
-}
-
-function midPoint(geometry: [number, number][]): [number, number] {
-  const index = Math.min(geometry.length - 1, Math.floor(geometry.length * 0.55));
-  return geometry[index];
+  return `<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-grid;place-items:center;width:17px;height:17px;border-radius:999px;background:${color};color:#fff;font:800 10px/1 sans-serif">${spot.order}</span><span style="font-weight:800;color:#0f172a">${spot.name}</span><span class="map-pin-caption" style="font-weight:600;color:#64748b">${spot.caption}</span></span>`;
 }
 
 export function TripOverviewMap({ data }: { data: TripLocationMap }) {
@@ -73,15 +68,11 @@ export function TripOverviewMap({ data }: { data: TripLocationMap }) {
       });
       mapRef.current = instance;
 
-      L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-        {
-          maxZoom: 19,
-          subdomains: "abcd",
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        },
-      ).addTo(instance);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(instance);
 
       // 호텔을 중심으로 공항·골프장을 잇는 실제 도로 경로
       data.spots.forEach((spot) => {
@@ -102,20 +93,7 @@ export function TripOverviewMap({ data }: { data: TripLocationMap }) {
           lineCap: "round",
           lineJoin: "round",
         }).addTo(instance);
-
-        if (spot.routeChip) {
-          L.marker(midPoint(spot.geometry), {
-            interactive: false,
-            keyboard: false,
-            zIndexOffset: 350,
-            icon: L.divIcon({
-              className: "",
-              html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;background:rgba(255,255,255,.97);border:1.5px solid ${color};border-radius:999px;padding:2px 9px;font:800 11.5px/1.5 sans-serif;color:${color};box-shadow:0 6px 14px -8px rgba(15,23,42,.65)">${spot.routeChip}</div>`,
-              iconSize: [0, 0],
-              iconAnchor: [0, 0],
-            }),
-          }).addTo(instance);
-        }
+        // 경로선 위 소요시간 말풍선은 넣지 않습니다 — 아래 요약 카드에 같은 값이 있습니다.
       });
 
       // 5곳 마커 — 이름표를 항상 띄워 둡니다
@@ -190,7 +168,7 @@ export function TripOverviewMap({ data }: { data: TripLocationMap }) {
           </span>
         ))}
         <span className="hidden text-slate-500 sm:inline">
-          회색 점선은 공항 ↔ 호텔, 초록 선은 호텔 ↔ 골프장 길입니다
+          파란 점선은 공항 ↔ 호텔, 갈색 선은 호텔 ↔ 골프장 길입니다
         </span>
         <button
           type="button"

@@ -14,6 +14,34 @@ function markerHtml(icon: string, color: string, size: number): string {
   )}px;line-height:1">${icon}</div>`;
 }
 
+/** 경로를 따라 실제 거리의 fraction 지점 좌표 — 점이 몰린 곳에서도 중간에 놓기 위함 */
+function pointAlong(geometry: [number, number][], fraction: number): [number, number] {
+  const seg: number[] = [];
+  let total = 0;
+  for (let i = 1; i < geometry.length; i++) {
+    const [lat1, lng1] = geometry[i - 1];
+    const [lat2, lng2] = geometry[i];
+    const dx = (lng2 - lng1) * Math.cos(((lat1 + lat2) / 2) * (Math.PI / 180));
+    const dy = lat2 - lat1;
+    const d = Math.hypot(dx, dy);
+    seg.push(d);
+    total += d;
+  }
+  if (!total) return geometry[0];
+  let target = total * fraction;
+  for (let i = 0; i < seg.length; i++) {
+    if (target <= seg[i]) {
+      const t = seg[i] ? target / seg[i] : 0;
+      return [
+        geometry[i][0] + (geometry[i + 1][0] - geometry[i][0]) * t,
+        geometry[i][1] + (geometry[i + 1][1] - geometry[i][1]) * t,
+      ];
+    }
+    target -= seg[i];
+  }
+  return geometry[geometry.length - 1];
+}
+
 export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
   const holderRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -38,11 +66,10 @@ export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
       });
       mapRef.current = instance;
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        subdomains: "abcd",
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(instance);
 
       // 실제 도로를 따라가는 경로 — 흰 테두리 위에 파란 선
@@ -61,18 +88,14 @@ export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
         lineJoin: "round",
       }).addTo(instance);
 
-      // 소요시간 말풍선 (파란 배지)
-      const chipIndex = Math.min(
-        course.geometry.length - 1,
-        Math.floor(course.geometry.length * 0.55),
-      );
-      L.marker(course.geometry[chipIndex], {
+      // 소요시간 말풍선 (파란 배지) — 경로 중간 지점
+      L.marker(pointAlong(course.geometry, 0.52), {
         interactive: false,
         keyboard: false,
-        zIndexOffset: 400,
+        zIndexOffset: 900,
         icon: L.divIcon({
           className: "",
-          html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;background:#1d4ed8;border:2px solid #ffffff;border-radius:999px;padding:3px 11px;font:800 13px/1.4 sans-serif;color:#ffffff;box-shadow:0 10px 20px -10px rgba(29,78,216,.85)">🚗 ${course.timeLabel}</div>`,
+          html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;background:#1d4ed8;border:2.5px solid #ffffff;border-radius:999px;padding:4px 12px;font:800 13.5px/1.4 sans-serif;color:#ffffff;box-shadow:0 10px 20px -8px rgba(29,78,216,.9)">🚗 ${course.timeLabel}</div>`,
           iconSize: [0, 0],
           iconAnchor: [0, 0],
         }),
@@ -95,7 +118,7 @@ export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
           {
             permanent: true,
             direction: "left",
-            offset: [-12, 0],
+            offset: [-18, 0],
             className: "map-pin-label",
             opacity: 1,
           },
@@ -125,7 +148,7 @@ export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
         );
 
       instance.fitBounds(L.latLngBounds(course.geometry), {
-        padding: [46, 46],
+        padding: [38, 42],
         maxZoom: 14,
       });
       window.setTimeout(() => instance.invalidateSize(), 90);
