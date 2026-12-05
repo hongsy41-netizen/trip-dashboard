@@ -316,6 +316,11 @@ export function CostSection({ costs }: { costs: CostSummary }) {
               </span>
             </div>
           ) : null}
+          {costs.prepaidNote ? (
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+              {costs.prepaidNote}
+            </p>
+          ) : null}
         </div>
 
         <div className="rounded-xl border border-line bg-panel-2 px-4 py-4">
