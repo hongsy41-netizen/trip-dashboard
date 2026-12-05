@@ -2191,7 +2191,7 @@ export const trips: Trip[] = [
           {
             time: "07:45",
             title: "호텔 출발 → 교토CC",
-            detail: "10.3km · 차 약 23분 (미야코마치 방면)",
+            detail: "10.3km · 차 약 22분 (미야코마치 방면 · 무료 일반도로)",
             place: "호텔 루트인 유쿠하시 → 京都カントリー倶楽部",
             kind: "drive",
           },
@@ -2219,7 +2219,7 @@ export const trips: Trip[] = [
           {
             time: "14:30",
             title: "호텔 복귀 · 휴식",
-            detail: "약 23분 · 오후는 자유 시간",
+            detail: "약 22분 · 오후는 자유 시간",
             place: "호텔 루트인 유쿠하시",
             kind: "rest",
           },
@@ -2250,7 +2250,7 @@ export const trips: Trip[] = [
           {
             time: "07:50",
             title: "호텔 출발 → 스오나다CC (예정)",
-            detail: "19.5km · 차 약 28분 · 티오프 시간은 3월 예약 오픈 후 확정",
+            detail: "19.5km · 차 약 29분 (시이다도로) · 티오프 시간은 3월 예약 오픈 후 확정",
             place: "호텔 루트인 유쿠하시 → 周防灘カントリークラブ",
             kind: "drive",
           },
@@ -2270,7 +2270,7 @@ export const trips: Trip[] = [
           {
             time: "13:30",
             title: "라운드 종료 · 호텔 복귀 (예정)",
-            detail: "약 28분 · 티오프 시간이 정해지면 전체 시간표를 다시 맞춥니다",
+            detail: "약 29분 · 티오프 시간이 정해지면 전체 시간표를 다시 맞춥니다",
             place: "호텔 루트인 유쿠하시",
             kind: "rest",
           },
