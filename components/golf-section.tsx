@@ -252,7 +252,7 @@ export function GolfPhraseSection({ phrases }: { phrases: JapanesePhrase[] }) {
             className="rounded-xl border-2 border-line bg-white px-4 py-3.5"
           >
             <p className="text-sm font-medium text-slate-500">{phrase.when}</p>
-            <p className="mt-1 text-2xl font-bold leading-snug text-slate-900" lang="ja">
+            <p className="mt-1 text-xl font-bold leading-snug text-slate-900" lang="ja">
               {phrase.jp}
             </p>
             <p className="mt-1 text-base font-semibold text-mint">{phrase.ko}</p>
