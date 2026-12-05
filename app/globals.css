@@ -99,6 +99,31 @@ html::-webkit-scrollbar-thumb {
   color: #334155;
 }
 
+/* 지도 마커 이름표 (Leaflet tooltip) — 항상 보이는 흰 말풍선 */
+.leaflet-tooltip.map-pin-label {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #dfe7f1;
+  border-radius: 999px;
+  box-shadow: 0 10px 22px -14px rgba(15, 23, 42, 0.7);
+  color: #0f172a;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
+.leaflet-tooltip.map-pin-label::before {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .leaflet-tooltip.map-pin-label {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+}
+
 /* 70대 일행용 — 여행 상세 큰 글씨·진한 대비 */
 .trip-readable {
   font-size: 17px;

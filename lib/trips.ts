@@ -1,3 +1,5 @@
+import { YUKUHASHI_LOCATION_MAP, type TripLocationMap } from "@/lib/yukuhashi-map";
+
 export type TripStatus = "upcoming" | "active" | "completed";
 
 /** business = 출장, leisure = 여행 */
@@ -203,6 +205,8 @@ export type LodgingInfo = {
   parking?: string;
   access?: string;
   mapQuery?: string;
+  /** 폰 구글맵 내비게이션 바로 시작 버튼 */
+  nav?: { url: string; label: string; note: string };
   notes?: string[];
 };
 
@@ -455,6 +459,8 @@ export type Trip = {
   golf?: GolfPlan;
   walkingFood?: WalkingFoodGuide;
   atm?: AtmGuide;
+  /** 여행 전체 위치 지도 (공항·숙소·골프장) */
+  locations?: TripLocationMap;
 };
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -2501,7 +2507,13 @@ export const trips: Trip[] = [
       {
         id: "esim",
         label: "로밍 또는 eSIM",
-        detail: "4명 데이터 · 내비게이션용으로 최소 1대는 넉넉히",
+        detail: "4명 데이터 · 폰 구글맵 내비게이션용으로 최소 1대는 넉넉히",
+        category: "장비",
+      },
+      {
+        id: "phone-holder",
+        label: "휴대폰 거치대·충전 케이블",
+        detail: "폰 구글맵 내비를 차 안에서 보기 좋게 — 대시보드의 '폰 구글맵 내비 시작' 버튼 사용",
         category: "장비",
       },
       {
@@ -2723,6 +2735,11 @@ export const trips: Trip[] = [
       parking: "1박 1대 500엔(4박 2,000엔) · 평면 32대 선착순 · 15:00~익일 10:00 · 만차 시 500엔 초과분 환급",
       access: "기타큐슈공항에서 차 약 25분 · 유쿠하시역 도보 7분",
       mapQuery: "ホテルルートイン行橋 福岡県行橋市中央3丁目5-8",
+      nav: {
+        url: "https://www.google.com/maps/dir/?api=1&origin=33.839009,131.033516&destination=33.727744,130.972976&travelmode=driving",
+        label: "폰 구글맵 내비 시작",
+        note: "누르면 폰에 설치된 구글맵 내비게이션이 기타큐슈공항 → 호텔 루트-인 유쿠하시로 바로 시작됩니다. 차량 내비는 보조로만 쓰세요.",
+      },
       notes: [
         "총 144실 — 4실을 4명이 1인 1실로 사용",
         "조식은 전 숙박객 무료 뷔페(1층 花茶屋 06:30~09:00, 30여 가지 일·양식) — 예약에 포함",
@@ -2827,12 +2844,13 @@ export const trips: Trip[] = [
           {
             no: "3",
             when: "차를 받을 때",
-            title: "차 둘러보며 사진 찍고 내비 맞추기",
+            title: "차 둘러보며 사진 찍고 폰 내비 켜기",
             detail:
-              "직원과 함께 차를 한 바퀴 돌며 긁힌 곳·찌그러진 곳을 휴대폰으로 찍어 둡니다. 내비게이션에 호텔을 넣고, 짐이 다 들어가는지와 기름 종류를 확인한 뒤 출발합니다.",
+              "직원과 함께 차를 한 바퀴 돌며 긁힌 곳·찌그러진 곳을 휴대폰으로 찍어 둡니다. 길 안내는 폰 구글맵 내비게이션으로 하고, 짐이 다 들어가는지와 기름 종류를 확인한 뒤 출발합니다.",
             points: [
               "문·범퍼·휠의 흠집을 사진으로 남기면 반납할 때 문제가 생기지 않습니다",
-              "내비게이션을 한국어로 바꾸고 호텔을 목적지로 저장 — MAP코드 96 807 841*57 또는 전화번호 0930-26-8711",
+              "길 안내는 폰 구글맵 내비게이션 — 이 대시보드의 '폰 구글맵 내비 시작' 버튼만 누르면 호텔·골프장까지 바로 안내합니다. 차량 내비 MAP코드 96 807 841*57는 보조로만 참고하세요",
+              "휴대폰 거치대와 충전 케이블을 챙겨 대시보드를 차 안에서 보기 좋게 붙여 두세요",
               "3열 좌석을 접어 골프백 4개 + 캐리어 4개가 들어가는지 확인",
               "기름은 휘발유 레귤러(レギュラー · 빨간색 노즐) — 경유·하이오쿠 아닙니다",
               "ETC 카드는 지점 확인 중 — 없으면 일반 통행로에서 현금이나 카드로 내면 됩니다",
@@ -2875,6 +2893,7 @@ export const trips: Trip[] = [
           "버젯 렌터카 공식 지점 안내(북큐슈공항점 · 도착 로비 내 전용 카운터, 영업 09:00~20:00)와 온라인 체크인 안내, 자란 렌터카 2026-12-05 예약 확정 메일 기준입니다. 호텔 MAP코드는 호텔 루트인 유쿠하시 공식 안내 값입니다.",
       },
     },
+    locations: YUKUHASHI_LOCATION_MAP,
     golf: {
       summary: "유쿠하시 인근 골프 4라운드 · 4인 · 현장 결제(신용·체크카드 가능)",
       tip: "3/23·3/24·3/26 예약 확정, 3/25 스오나다CC는 3월 티타임 오픈 대기입니다. 스오나다 그린피는 2월 평일 점심 포함 참고가로 비용 정산에 예상 금액(4인 JPY 39,200)을 넣었습니다. 예약번호는 끝 4자리만 표시합니다. 그린피는 3개 골프장 모두 현장 결제(신용·체크카드 가능)이며 VISA·Mastercard·JCB 등으로 낼 수 있습니다.",
@@ -2895,7 +2914,7 @@ export const trips: Trip[] = [
           priceTotal: "4인 JPY 35,120 · 현장 결제(카드 가능)",
           payment: "현장 결제 · 신용·체크카드 가능 (VISA·Mastercard·JCB·AMEX·Diners)",
           bookingRef: "****4ebd",
-          drive: "호텔에서 8.8km · 차 약 20분",
+          drive: "호텔에서 8.8km · 차 약 20분 (무료 일반도로)",
           cancellation:
             "웹 변경·취소는 플레이 전날 23:59까지 · 3일 전부터 취소료 플레이 요금 전액",
           notes: [
@@ -2919,7 +2938,7 @@ export const trips: Trip[] = [
           priceTotal: "4인 JPY 34,800 · 현장 결제(카드 가능)",
           payment: "현장 결제 · 신용·체크카드 가능 (VISA·Mastercard·JCB·AMEX 등)",
           bookingRef: "****4ec0",
-          drive: "호텔에서 10.3km · 차 약 23분",
+          drive: "호텔에서 10.3km · 차 약 22분 (무료 일반도로)",
           cancellation:
             "웹 변경·취소는 플레이 전날 23:59까지 · 3일 전 JPY 4,000/팀, 당일 JPY 8,000/팀 (노쇼는 1인 요금 100%)",
           notes: [
@@ -2940,7 +2959,7 @@ export const trips: Trip[] = [
           pricePerPerson: "약 JPY 9,800",
           priceTotal: "4인 예상 JPY 39,200 · 2월 평일 점심 포함 참고가 · 3월 미오픈",
           payment: "현장 결제 예정 · 신용·체크카드 가능 (VISA·Mastercard·JCB·Diners 등)",
-          drive: "호텔에서 19.5km · 차 약 28분",
+          drive: "호텔에서 19.5km · 차 약 29분 (시이다도로 경유 · 국도 10호선만 이용하면 약 32~35분)",
           cancellation:
             "3월 티타임 미오픈 — 자란 골프에 12월 말~1월 초 오픈 예정 · 열리면 오전 티업으로 예약",
           notes: ["오픈 확인 후 티오프 시간·요금을 이 페이지에 반영합니다"],

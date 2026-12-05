@@ -88,6 +88,20 @@ export function LodgingSection({ lodging }: { lodging: LodgingInfo }) {
         <Badge tone="mint">{lodging.nights}박</Badge>
       </div>
 
+      {lodging.nav ? (
+        <div className="border-b border-line bg-sky/5 px-5 py-3.5">
+          <a
+            href={lodging.nav.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky px-4 text-base font-bold text-white transition-colors hover:bg-sky/90"
+          >
+            🚗 {lodging.nav.label}
+          </a>
+          <p className="mt-2 leading-relaxed text-slate-600">{lodging.nav.note}</p>
+        </div>
+      ) : null}
+
       <div className="grid gap-2.5 p-5 sm:grid-cols-2 lg:grid-cols-4">
         <Fact label="체크인" value={lodging.checkIn} hint="이후 입실" />
         <Fact label="체크아웃" value={lodging.checkOut} hint="이전 퇴실" />

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge, Card } from "@/components/ui";
+import { GolfRouteMap } from "@/components/golf-route-map";
 import {
   formatKoreanDate,
   type GolfGuide,
@@ -7,6 +8,7 @@ import {
   type GolfRound,
   type JapanesePhrase,
 } from "@/lib/trips";
+import type { GolfCourseMap } from "@/lib/yukuhashi-map";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -21,7 +23,7 @@ function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
-function RoundCard({ round }: { round: GolfRound }) {
+function RoundCard({ round, map }: { round: GolfRound; map?: GolfCourseMap }) {
   const confirmed = round.status !== "pending";
 
   return (
@@ -73,6 +75,64 @@ function RoundCard({ round }: { round: GolfRound }) {
           </a>
         ) : null}
       </div>
+
+      {map ? (
+        <div className="mt-3 overflow-hidden rounded-xl border border-line bg-white">
+          <div className="border-b border-line bg-panel-2/60 px-3.5 py-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              호텔 출발 경로
+            </p>
+            <p className="font-semibold text-slate-800">
+              🏨 호텔 루트-인 유쿠하시 → ⛳ {map.course}
+            </p>
+          </div>
+          <GolfRouteMap course={map} />
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line px-3.5 py-3">
+            <div>
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                거리
+              </dt>
+              <dd className="mt-0.5 font-mono text-xl font-bold text-slate-900">
+                {map.distanceLabel}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                자동차 소요시간
+              </dt>
+              <dd className="mt-0.5 font-mono text-xl font-bold text-slate-900">
+                {map.timeLabel}
+              </dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                도로 안내
+              </dt>
+              <dd className="mt-0.5 text-base leading-relaxed text-slate-700">
+                {map.roadLabel}
+              </dd>
+              {map.roadNote ? (
+                <dd className="mt-1 text-slate-500">{map.roadNote}</dd>
+              ) : null}
+            </div>
+          </dl>
+          <div className="border-t border-line px-3.5 py-3">
+            <a
+              href={map.directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky px-4 text-base font-bold text-white transition-colors hover:bg-sky/90"
+            >
+              🚗 폰 구글맵 내비 시작
+            </a>
+            <p className="mt-2 text-center text-slate-600">
+              누르면 폰에 설치된 <strong className="font-bold text-slate-900">구글맵 내비게이션</strong>이{" "}
+              <strong className="font-bold text-slate-900">호텔 → {map.course}</strong>로 바로
+              시작됩니다. 차량 내비는 보조로만 쓰세요.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-line bg-white px-3.5 py-3">
         <div>
@@ -138,7 +198,13 @@ function RoundCard({ round }: { round: GolfRound }) {
   );
 }
 
-export function GolfSection({ plan }: { plan: GolfPlan }) {
+export function GolfSection({
+  plan,
+  courseMaps,
+}: {
+  plan: GolfPlan;
+  courseMaps?: GolfCourseMap[];
+}) {
   const confirmed = plan.rounds.filter((round) => round.status !== "pending").length;
   const pending = plan.rounds.length - confirmed;
 
@@ -165,7 +231,11 @@ export function GolfSection({ plan }: { plan: GolfPlan }) {
 
       <div className="grid gap-3 p-5 lg:grid-cols-2">
         {plan.rounds.map((round) => (
-          <RoundCard key={`${round.date}-${round.teeTime}`} round={round} />
+          <RoundCard
+            key={`${round.date}-${round.teeTime}`}
+            round={round}
+            map={courseMaps?.find((item) => item.course === round.course)}
+          />
         ))}
       </div>
 

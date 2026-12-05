@@ -10,6 +10,7 @@ import { FoodSection } from "@/components/food-section";
 import { GolfSection, GolfGuideSection, GolfMorningTips, GolfPhraseSection } from "@/components/golf-section";
 import { WalkingFoodSection } from "@/components/walking-food-section";
 import { AtmSection } from "@/components/atm-section";
+import { TripOverviewMap } from "@/components/trip-overview-map";
 import {
   LodgingSection,
   RentalCarSection,
@@ -274,6 +275,25 @@ export default async function TripDetailPage({
         </div>
       </Card>
 
+      {/* 전체 위치 지도 */}
+      {trip.locations ? (
+        <div className="mt-5" id="map">
+          <SectionTitle
+            eyebrow="Map"
+            title={trip.locations.title}
+            className="px-1"
+            right={
+              <span className="text-[11px] text-slate-500">
+                공항 · 숙소 · 골프장 5곳
+              </span>
+            }
+          />
+          <div className="mt-3">
+            <TripOverviewMap data={trip.locations} />
+          </div>
+        </div>
+      ) : null}
+
       {/* Flights */}
       <div className="mt-5">
         <SectionTitle eyebrow="Flights" title="항공편" className="px-1" />
@@ -366,7 +386,7 @@ export default async function TripDetailPage({
       {/* Golf */}
       {trip.golf ? (
         <div className="mt-5" id="golf">
-          <GolfSection plan={trip.golf} />
+          <GolfSection plan={trip.golf} courseMaps={trip.locations?.golfCourses} />
         </div>
       ) : null}
 
