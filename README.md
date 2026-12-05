@@ -5,7 +5,7 @@ Next.js(App Router) 정적 export 결과물을 GitHub Pages에 배포합니다.
 
 - 대시보드: `/`
 - 여행·출장 목록: `/trips`
-- 상세: `/trips/<slug>` (항공·숙소·렌터카·비용·러닝 코스 지도·맛집 지도)
+- 상세: `/trips/<slug>` (항공·숙소·렌터카·비용·엔화 ATM·러닝 코스 지도·맛집 지도)
 
 ## 로컬 실행
 
@@ -112,6 +112,17 @@ walkingFood: {                // 선택 항목 — 호텔 도보권 식당
   title, summary, tips[], source,
   spots: [{ id, name, nameLocal, cuisine, walkLabel, rating?, reviews?, hours?,
             closed?, openDuringStay?, badges?[], note, addressLocal, mapsUrl }],
+},
+atm: {                        // 선택 항목 — 엔화 현금·ATM 가이드
+  title, summary,
+  rule: { title, detail },
+  recommended: { title, points[] }, avoid: { title, points[] },
+  toss: { title, limit, points[], setupTitle,
+          setup: [{ no, title, detail }] },
+  screen: { title, intro, steps: [{ no, title, detail }], warning },
+  locationsTitle,
+  locations: [{ id, name, nameLocal?, address, hours, access, note, mapsUrl, primary? }],
+  source,
 },
 ```
 

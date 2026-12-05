@@ -9,6 +9,7 @@ import { RunningSection } from "@/components/running-section";
 import { FoodSection } from "@/components/food-section";
 import { GolfSection, GolfGuideSection, GolfMorningTips, GolfPhraseSection } from "@/components/golf-section";
 import { WalkingFoodSection } from "@/components/walking-food-section";
+import { AtmSection } from "@/components/atm-section";
 import {
   LodgingSection,
   RentalCarSection,
@@ -383,6 +384,25 @@ export default async function TripDetailPage({
       {trip.walkingFood ? (
         <div className="mt-5" id="food">
           <WalkingFoodSection guide={trip.walkingFood} />
+        </div>
+      ) : null}
+
+      {/* Cash · ATM */}
+      {trip.atm ? (
+        <div className="mt-5" id="cash">
+          <SectionTitle
+            eyebrow="Cash"
+            title="엔화 현금 · 무료 인출"
+            className="px-1"
+            right={
+              <span className="text-[11px] text-slate-500">
+                세븐일레븐 ATM 3곳 · 토스 체크카드
+              </span>
+            }
+          />
+          <div className="mt-3">
+            <AtmSection guide={trip.atm} />
+          </div>
         </div>
       ) : null}
 

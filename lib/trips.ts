@@ -310,6 +310,43 @@ export type WalkingFoodGuide = {
   spots: WalkingRestaurant[];
 };
 
+export type AtmLocation = {
+  id: string;
+  name: string;
+  nameLocal?: string;
+  address: string;
+  hours: string;
+  access: string;
+  note: string;
+  mapsUrl: string;
+  /** 도착 직후 첫 인출처럼 가장 먼저 쓸 곳 */
+  primary?: boolean;
+};
+
+export type AtmGuide = {
+  title: string;
+  summary: string;
+  rule: { title: string; detail: string };
+  recommended: { title: string; points: string[] };
+  avoid: { title: string; points: string[] };
+  toss: {
+    title: string;
+    limit: string;
+    points: string[];
+    setupTitle: string;
+    setup: { no: string; title: string; detail: string }[];
+  };
+  screen: {
+    title: string;
+    intro: string;
+    steps: { no: string; title: string; detail: string }[];
+    warning: string;
+  };
+  locationsTitle: string;
+  locations: AtmLocation[];
+  source: string;
+};
+
 export type CostLine = {
   label: string;
   amount: string;
@@ -363,6 +400,7 @@ export type Trip = {
   food?: FoodGuide;
   golf?: GolfPlan;
   walkingFood?: WalkingFoodGuide;
+  atm?: AtmGuide;
 };
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1971,6 +2009,14 @@ export const trips: Trip[] = [
             kind: "travel",
           },
           {
+            time: "17:55",
+            title: "공항 1층 세븐일레븐 ATM에서 엔화 인출",
+            detail:
+              "세븐은행 ATM · 한국어 화면 · 1회 10만 엔 — 렌터카 인수 전에 한 번에 넉넉히 뽑기 (순서는 '엔화 현금' 섹션)",
+            place: "기타큐슈공항 1층 세븐일레븐",
+            kind: "buffer",
+          },
+          {
             time: "18:20",
             title: "렌터카 카운터로 이동",
             detail: "터미널 내 닛산 렌터카 카운터(영업 08:00~20:00). 여권·운전면허·국제면허·주 운전자 명의 IC칩 카드 준비",
@@ -2421,6 +2467,30 @@ export const trips: Trip[] = [
         category: "결제",
       },
       {
+        id: "toss-account",
+        label: "토스뱅크 외화통장 개설·엔화 환전",
+        detail: "출국 전 토스 앱에서 JPY 환전 — 체크카드 결제계좌로 연결",
+        category: "결제",
+      },
+      {
+        id: "toss-link",
+        label: "체크카드 결제계좌 = 외화통장 연결",
+        detail: "원화통장만 연결하면 인출액의 1% + US$3 발생",
+        category: "결제",
+      },
+      {
+        id: "toss-block",
+        label: "해외 결제·출금 차단 OFF 확인",
+        detail: "차단돼 있으면 ATM에서 카드가 거절됩니다",
+        category: "결제",
+      },
+      {
+        id: "atm-first",
+        label: "첫 인출은 공항 1층 세븐일레븐 ATM",
+        detail: "세븐은행 ATM · 한국어 화면 · 청구 통화는 엔화(JPY) 선택",
+        category: "결제",
+      },
+      {
         id: "toll",
         label: "통행료·주유비 예산",
         detail: "비용 합계에 미포함 — ETC·주유 별도",
@@ -2508,6 +2578,17 @@ export const trips: Trip[] = [
         ],
       },
       {
+        title: "엔화·ATM",
+        icon: "🏧",
+        items: [
+          "ATM은 세븐일레븐 안 '세븐은행 ATM'만 — 한국어 화면, 1회 10만 엔",
+          "이온(AEON)·로손·패밀리마트 ATM은 기기 수수료가 붙을 수 있어 피합니다",
+          "토스 체크카드는 월 5회·누적 US$700까지 토스 수수료 면제 — 공항에서 한 번에",
+          "출국 전 토스 앱: 외화통장 개설→결제계좌 연결→해외 차단 OFF",
+          "ATM 마지막 화면의 청구 통화는 반드시 '엔화(JPY)' — 원화는 환율 손해",
+        ],
+      },
+      {
         title: "현지",
         icon: "🌤️",
         items: [
@@ -2554,6 +2635,11 @@ export const trips: Trip[] = [
         label: "기타큐슈공항 가는 길",
         href: "https://www.google.com/maps/dir/?api=1&origin=%E3%83%9B%E3%83%86%E3%83%AB%E3%83%AB%E3%83%BC%E3%83%88%E3%82%A4%E3%83%B3%E8%A1%8C%E6%A9%8B&destination=%E5%8C%97%E4%B9%9D%E5%B7%9E%E7%A9%BA%E6%B8%AF&travelmode=driving",
         note: "호텔 → 공항 약 25분",
+      },
+      {
+        label: "세븐은행 ATM 이용 안내",
+        href: "https://www.sevenbank.co.jp/intlcard/service3.html",
+        note: "한국어 화면 · 1회 10만 엔",
       },
     ],
     lodging: {
@@ -2958,6 +3044,139 @@ export const trips: Trip[] = [
           mapsUrl: "https://maps.google.com/?cid=2361278253270568200",
         },
       ],
+    },
+    atm: {
+      title: "엔화 현금 — 토스 체크카드로 수수료 없이 뽑기",
+      summary:
+        "세븐일레븐 안의 세븐은행(Seven Bank) ATM만 쓰면 됩니다. 한국어 화면이 나오고 1회 10만 엔까지 뽑을 수 있습니다. 출국 전에 토스 앱에서 외화통장과 결제계좌만 맞춰 두면 토스 수수료가 붙지 않습니다.",
+      rule: {
+        title: "ATM은 세븐일레븐 안 '세븐은행 ATM'만 쓰세요",
+        detail: "한국어 화면 · 1회 최대 10만 엔 · 카드를 넣은 뒤 언어를 고릅니다",
+      },
+      recommended: {
+        title: "이 ATM을 쓰세요",
+        points: [
+          "세븐일레븐 매장 안의 'Seven Bank(セブン銀行)' ATM",
+          "화면과 영수증을 한국어로 볼 수 있습니다",
+          "해외 발행 카드 1회 인출 한도 10만 엔 (마그네틱 카드는 3만 엔)",
+          "공항 1층과 유쿠하시 시내 세븐일레븐에 있습니다",
+        ],
+      },
+      avoid: {
+        title: "이 ATM은 피하세요",
+        points: [
+          "이온(AEON) ATM — 2026-12-16부터 해외 카드 건당 880엔 기기 수수료",
+          "로손·패밀리마트 ATM — 기기 수수료가 붙을 수 있습니다",
+          "현지 ATM 기기 수수료는 토스 수수료 면제와 별개로 나갑니다",
+        ],
+      },
+      toss: {
+        title: "토스 체크카드, 언제까지 무료인가요?",
+        limit: "월 5회 · 누적 US$700까지",
+        points: [
+          "매월 1일에 다시 채워집니다 — 5회 또는 누적 700달러까지 토스 수수료(1% + US$3) 면제",
+          "횟수를 아끼려면 공항에서 한 번에 넉넉히 뽑으세요 — 1회 10만 엔까지 가능",
+          "이번 여행 현장 결제는 약 17만 엔 — 4명이 1인 4만~4만5천 엔씩 뽑으면 5회 안에 넉넉합니다",
+          "부족하면 호텔 도보 4분 세븐일레븐에서 더 뽑으면 됩니다",
+        ],
+        setupTitle: "출국 전 토스 앱에서 이 3가지만",
+        setup: [
+          {
+            no: "1",
+            title: "외화통장 만들고 엔화 환전",
+            detail:
+              "토스 앱 → 전체 → 외화 → '토스뱅크 외화통장' 개설. 미리 엔화(JPY)를 환전해 둡니다.",
+          },
+          {
+            no: "2",
+            title: "체크카드 결제계좌를 외화통장으로",
+            detail:
+              "토스 앱 → 카드 → 체크카드 관리 → 해외 결제계좌를 '외화통장'으로 연결. 원화통장만 연결돼 있으면 인출액의 1% + US$3가 붙습니다.",
+          },
+          {
+            no: "3",
+            title: "해외 결제·출금 차단 꺼 두기",
+            detail:
+              "카드 관리에서 '해외 결제 차단'과 '해외 ATM 출금 차단'이 꺼져(OFF) 있는지 확인합니다. 차단돼 있으면 ATM에서 카드가 거절됩니다.",
+          },
+        ],
+      },
+      screen: {
+        title: "ATM 화면 순서 — 이대로만 누르세요",
+        intro:
+          "첫 화면이 일본어여도 당황하지 마세요. 카드를 넣으면 언어 선택 화면이 나옵니다.",
+        steps: [
+          {
+            no: "1",
+            title: "카드를 넣는다",
+            detail: "카드 방향은 ATM 그림을 보고 그대로 넣습니다.",
+          },
+          {
+            no: "2",
+            title: "'한국어'를 누른다",
+            detail: "화면 오른쪽 아래 한국어 버튼. 영수증도 한국어로 나옵니다.",
+          },
+          {
+            no: "3",
+            title: "'인출'을 누른다",
+            detail: "계좌 종류를 물으면 '보통예금'을 고릅니다.",
+          },
+          {
+            no: "4",
+            title: "비밀번호 4자리",
+            detail: "토스 체크카드 비밀번호를 누릅니다.",
+          },
+          {
+            no: "5",
+            title: "금액을 고른다",
+            detail: "한 번에 10만 엔까지. 필요한 만큼 넉넉히 뽑습니다.",
+          },
+          {
+            no: "6",
+            title: "청구 통화는 '엔화(JPY)'",
+            detail:
+              "'원화(KRW)'를 고르면 현지 환율이 붙어 손해입니다. 반드시 '일본 엔'을 고릅니다.",
+          },
+        ],
+        warning:
+          "마지막 화면에서 '원화'를 고르면 환율 손해가 생깁니다 — '엔화(JPY)'를 고르세요.",
+      },
+      locationsTitle: "세븐일레븐 ATM 위치 3곳",
+      locations: [
+        {
+          id: "kkj",
+          name: "기타큐슈공항 1층 세븐일레븐",
+          nameLocal: "セブン-イレブン 北九州空港店",
+          address: "기타큐슈공항 터미널 1층 도착 로비",
+          hours: "05:15~24:00",
+          access: "입국장을 나오면 바로 1층 · 렌터카 카운터 전",
+          note: "도착 직후(17:30경) 렌터카를 타기 전에 여기서 한 번에 뽑으세요. 공항 ATM은 이곳 세븐은행 ATM을 쓰면 됩니다.",
+          mapsUrl: "https://maps.google.com/?cid=7807247063042319566",
+          primary: true,
+        },
+        {
+          id: "miyaichimachi",
+          name: "세븐일레븐 유쿠하시 미야이치마치점",
+          nameLocal: "セブンイレブン 行橋宮市町店",
+          address: "4-18 Miyaichimachi, Yukuhashi (〒824-0008 福岡県行橋市宮市町4-18)",
+          hours: "24시간",
+          access: "호텔에서 도보 약 4분",
+          note: "호텔에서 가장 가까워 저녁·아침에 들르기 좋습니다. 24시간이라 늦은 시간에도 인출할 수 있습니다.",
+          mapsUrl: "https://maps.google.com/?cid=17943998931911723530",
+        },
+        {
+          id: "nishimiyaichi",
+          name: "세븐일레븐 유쿠하시역 남쪽점",
+          nameLocal: "セブンイレブン 行橋駅南店",
+          address: "2-chōme-10-15 Nishimiyaichi, Yukuhashi (〒824-0031 福岡県行橋市西宮市2-10-15)",
+          hours: "07:00~01:00",
+          access: "역 방면 도보 약 5분",
+          note: "역 남쪽 큰길가 매장입니다. 저녁 식사하러 역 앞에 나갔다가 들르기 좋습니다.",
+          mapsUrl: "https://maps.google.com/?cid=10668245726845862462",
+        },
+      ],
+      source:
+        "세븐은행 공식 안내(해외 발행 카드 1회 10만 엔·한국어 화면), 이온은행 수수료 공지(2026-12-16부터 건당 880엔), 토스뱅크 체크카드 혜택 안내(2026-08-11 기준), 2026-12-05 Google Maps 영업시간을 확인해 정리했습니다. 영업시간은 바뀔 수 있으니 출발 전에 다시 확인하세요.",
     },
     costs: {
       prepaid: [
