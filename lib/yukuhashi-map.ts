@@ -65,6 +65,8 @@ export type GolfCourseMap = {
   timeLabel: string;
   roadLabel: string;
   roadNote?: string;
+  /** 지도에서 도착 이름표를 붙일 방향 (경로·소요시간 배지와 겹치지 않게) */
+  labelSide: "left" | "right" | "top" | "bottom";
   geometry: MapCoords[];
   directionsUrl: string;
 };
@@ -89,6 +91,7 @@ export const YUKUHASHI_GOLF_MAPS: GolfCourseMap[] = [
     distanceLabel: "8.8km",
     timeLabel: "약 20분",
     roadLabel: "무료 일반도로 · 県道34호선 → 県道58호선",
+    labelSide: "left",
     geometry: routeGeometry("hotel-katsuyama"),
     directionsUrl: directionsUrl(KATSUYAMA_COORDS),
   },
@@ -101,6 +104,7 @@ export const YUKUHASHI_GOLF_MAPS: GolfCourseMap[] = [
     distanceLabel: "10.3km",
     timeLabel: "약 22분",
     roadLabel: "무료 일반도로 · 국도 496호선 → 県道240호선",
+    labelSide: "left",
     geometry: routeGeometry("hotel-kyoto"),
     directionsUrl: directionsUrl(KYOTO_COORDS),
   },
@@ -114,6 +118,7 @@ export const YUKUHASHI_GOLF_MAPS: GolfCourseMap[] = [
     timeLabel: "약 29분",
     roadLabel: "시이다도로 경유 · 국도 10호선만 이용하면 약 32~35분",
     roadNote: "세 곳 중 가장 멀어 오전 7시 50분까지 출발하시길 권합니다.",
+    labelSide: "right",
     geometry: routeGeometry("hotel-suonada"),
     directionsUrl: directionsUrl(SUONADA_COORDS),
   },

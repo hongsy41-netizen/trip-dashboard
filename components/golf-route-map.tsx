@@ -8,6 +8,13 @@ import type { GolfCourseMap } from "@/lib/yukuhashi-map";
 const HOTEL_COORDS: [number, number] = [33.727744, 130.972976];
 const HOTEL_NAME = "호텔 루트-인 유쿠하시";
 
+const LABEL_OFFSET: Record<GolfCourseMap["labelSide"], [number, number]> = {
+  left: [-18, 0],
+  right: [18, 0],
+  top: [0, -18],
+  bottom: [0, 18],
+};
+
 function markerHtml(icon: string, color: string, size: number): string {
   return `<div style="display:grid;place-items:center;width:${size}px;height:${size}px;border-radius:999px;background:#ffffff;border:2.5px solid ${color};box-shadow:0 10px 22px -10px rgba(15,23,42,.65);font-size:${Math.round(
     size * 0.5,
@@ -89,7 +96,7 @@ export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
       }).addTo(instance);
 
       // 소요시간 말풍선 (파란 배지) — 경로 중간 지점
-      L.marker(pointAlong(course.geometry, 0.52), {
+      L.marker(pointAlong(course.geometry, 0.5), {
         interactive: false,
         keyboard: false,
         zIndexOffset: 900,
@@ -140,8 +147,8 @@ export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
           `<span style="font-weight:800;color:#0f172a">도착</span> <span style="font-weight:700;color:#b06a12">${course.course}</span>`,
           {
             permanent: true,
-            direction: "top",
-            offset: [0, -16],
+            direction: course.labelSide,
+            offset: LABEL_OFFSET[course.labelSide],
             className: "map-pin-label",
             opacity: 1,
           },
