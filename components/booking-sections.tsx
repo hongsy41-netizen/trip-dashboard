@@ -321,8 +321,15 @@ export function CostSection({ costs }: { costs: CostSummary }) {
         <div className="rounded-xl border border-line bg-panel-2 px-4 py-4">
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-            <p className="text-sm font-semibold text-slate-900">현장 결제 예정</p>
+            <p className="text-sm font-semibold text-slate-900">
+              현장 결제 예정{costs.onsiteNote ? " · 카드 가능" : ""}
+            </p>
           </div>
+          {costs.onsiteNote ? (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
+              {costs.onsiteNote}
+            </p>
+          ) : null}
           <ul className="mt-3 space-y-2">
             {costs.onsite.map((line) => (
               <li key={line.label} className="flex items-start justify-between gap-3">

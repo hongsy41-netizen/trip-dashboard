@@ -98,7 +98,7 @@ car: { company, bookingRef?, carClass, transmission?, seats?, luggageNote?,
        documents: [{ icon, label, detail }] },
 costs: { prepaid: [{ label, amount, note? }], onsite: [{ label, amount, note? }],
          prepaidTotal, onsiteTotal, grandTotal, perPerson,
-         excluded[], source },
+         excluded[], source, onsiteNote? },
 golf: {                       // 선택 항목
   summary, tip, source,
   rounds: [{ date, course, courseLocal?, addressLocal?, phone?, teeTime, start?: "OUT" | "IN",
