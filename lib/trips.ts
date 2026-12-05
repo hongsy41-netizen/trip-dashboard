@@ -466,8 +466,11 @@ export type Trip = {
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 export function formatKoreanDate(iso: string): string {
-  const d = new Date(`${iso}T00:00:00+09:00`);
-  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
+  // 빌드 서버 타임존(UTC 등)에 상관없이 한국 날짜 그대로 표기한다.
+  // (new Date(`${iso}T00:00:00+09:00`)에 getMonth()/getDate()를 쓰면 UTC 빌드에서 하루 밀린다)
+  const [y, m, d] = iso.split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${m}월 ${d}일 (${weekday})`;
 }
 
 export function formatRange(start: string, end?: string): string {
