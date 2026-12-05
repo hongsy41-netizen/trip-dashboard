@@ -102,7 +102,7 @@ export function GolfRouteMap({ course }: { course: GolfCourseMap }) {
         zIndexOffset: 900,
         icon: L.divIcon({
           className: "",
-          html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;background:#1d4ed8;border:2.5px solid #ffffff;border-radius:999px;padding:4px 12px;font:800 13.5px/1.4 sans-serif;color:#ffffff;box-shadow:0 10px 20px -8px rgba(29,78,216,.9)">🚗 ${course.timeLabel}</div>`,
+          html: `<div style="display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:#1d4ed8;border:2.5px solid #ffffff;border-radius:999px;padding:4px 12px;font:800 13.5px/1.4 sans-serif;color:#ffffff;box-shadow:0 10px 20px -8px rgba(29,78,216,.9)">🚗 ${course.timeLabel}</div>`,
           iconSize: [0, 0],
           iconAnchor: [0, 0],
         }),
