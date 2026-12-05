@@ -2709,7 +2709,7 @@ export const trips: Trip[] = [
       {
         label: "기타큐슈공항 가는 길",
         href: "https://www.google.com/maps/dir/?api=1&origin=%E3%83%9B%E3%83%86%E3%83%AB%E3%83%AB%E3%83%BC%E3%83%88%E3%82%A4%E3%83%B3%E8%A1%8C%E6%A9%8B&destination=%E5%8C%97%E4%B9%9D%E5%B7%9E%E7%A9%BA%E6%B8%AF&travelmode=driving",
-        note: "호텔 → 공항 약 25분",
+        note: "호텔 → 공항 16.6km · 약 31분 (무료 일반도로)",
       },
       {
         label: "세븐은행 ATM 이용 안내",
