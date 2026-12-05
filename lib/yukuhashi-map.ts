@@ -143,7 +143,7 @@ export const YUKUHASHI_LOCATION_MAP: TripLocationMap = {
       coords: [33.839009, 131.033516],
       labelSide: "right",
       geometry: routeGeometry("airport-hotel"),
-      routeChip: "약 25분",
+      routeChip: "약 31분",
     },
     {
       id: "hotel",
@@ -193,7 +193,7 @@ export const YUKUHASHI_LOCATION_MAP: TripLocationMap = {
       coords: SUONADA_COORDS,
       labelSide: "right",
       geometry: routeGeometry("hotel-suonada"),
-      routeChip: "약 29분",
+      routeChip: "약 32~35분",
     },
   ],
   legs: [
