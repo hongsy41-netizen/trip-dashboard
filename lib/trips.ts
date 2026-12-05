@@ -319,6 +319,10 @@ export type AtmLocation = {
   access: string;
   note: string;
   mapsUrl: string;
+  /** 세븐은행 공식 점포 안내 페이지 */
+  officialUrl?: string;
+  /** 설치된 세븐은행 ATM 수 — 공식 안내 기준 */
+  atmCount?: string;
   /** 도착 직후 첫 인출처럼 가장 먼저 쓸 곳 */
   primary?: boolean;
 };
@@ -329,6 +333,23 @@ export type AtmGuide = {
   rule: { title: string; detail: string };
   recommended: { title: string; points: string[] };
   avoid: { title: string; points: string[] };
+  cashPlan: {
+    title: string;
+    intro: string;
+    options: {
+      id: string;
+      label: string;
+      headline: string;
+      perPerson: string;
+      groupTotal: string;
+      assumption: string;
+      items: string[];
+      emphasis?: boolean;
+    }[];
+    tip: string;
+    cardNote: string;
+    carNote: string;
+  };
   toss: {
     title: string;
     limit: string;
@@ -1829,7 +1850,7 @@ export const trips: Trip[] = [
     purpose: "장인어른과 친구분 4인 · 4박 5일 여행",
     partnerName: "일행 4인",
     summary:
-      "3/22(월) 인천 16:05 진에어 직항으로 기타큐슈에 도착해 공항에서 렌터카를 인수하고 유쿠하시로 이동, 호텔 루트인 유쿠하시에서 4박 합니다. 4명이 싱글룸 4실을 따로 쓰고, 3/23·24·26일에는 유쿠하시 인근에서 골프 3라운드(3/25 스오나다CC는 오픈 대기), 3/26(금) 18:30편으로 귀국합니다. 사전 결제 2,440,800원(1인 610,200원), 현장 결제 약 1,394,460원으로 총 약 3,835,260원(1인 약 958,815원) 예상입니다. 항공·숙소·렌터카는 트립닷컴, 골프는 자란 골프에서 확정됐고 전원 현장 결제입니다.",
+      "3/22(월) 인천 16:05 진에어 직항으로 기타큐슈에 도착해 공항에서 렌터카를 인수하고 유쿠하시로 이동, 호텔 루트인 유쿠하시에서 4박 합니다. 4명이 싱글룸 4실을 따로 쓰고, 3/23·24·26일에는 유쿠하시 인근에서 골프 3라운드(3/25 스오나다CC는 오픈 대기), 3/26(금) 18:30편으로 귀국합니다. 사전 결제 2,440,800원(1인 610,200원), 현장 결제 약 1,394,460원으로 총 약 3,835,260원(1인 약 958,815원) 예상입니다. 항공·숙소·렌터카는 트립닷컴, 골프는 자란 골프에서 확정됐고 그린피는 현장 결제(카드 가능)입니다.",
     weather: {
       title: "현지 기후",
       headline: "3월 하순 평년 7℃ / 13℃ · 강수일 월 11일",
@@ -2463,7 +2484,8 @@ export const trips: Trip[] = [
       {
         id: "cash",
         label: "엔화 현장 결제분",
-        detail: "렌트 잔금 JPY 61,600 + 숙박세 JPY 3,200 + 주차 4박 JPY 2,000 + 그린피 3회 JPY 105,040",
+        detail:
+          "렌트 잔금 JPY 61,600 + 숙박세 JPY 3,200 + 주차 4박 JPY 2,000 + 그린피 3회 JPY 105,040(카드 가능) · 식사·간식 1인 3만 엔 별도",
         category: "결제",
       },
       {
@@ -2537,7 +2559,7 @@ export const trips: Trip[] = [
         title: "골프",
         icon: "⛳",
         items: [
-          "3/23·24·26 3라운드 확정 — 대표자 1인 명의로 예약하고 동반자 3명 등록 완료 (전원 현장 결제)",
+          "3/23·24·26 3라운드 확정 — 대표자 1인 명의로 예약하고 동반자 3명 등록 완료 (현장 결제 · 카드 가능)",
           "3/25 스오나다CC는 3월분 미오픈 — 자란 골프에 12월 말~1월 초 오픈, 열리면 오전 티업으로 예약",
           "교토CC(3/24)는 일본어로 소통할 수 있는 사람 동반이 조건 — 일본어 외 대응 스태프 없음",
           "카츠야마고쇼(3/23·26)는 4인 한정 플랜 — 인원이 줄면 요금이 오르고 로커 330엔은 별도",
@@ -2725,8 +2747,8 @@ export const trips: Trip[] = [
       ],
     },
     golf: {
-      summary: "유쿠하시 인근 골프 4라운드 · 4인 · 전원 현장 결제",
-      tip: "3/23·3/24·3/26 예약 확정, 3/25 스오나다CC는 3월 티타임 오픈 대기입니다. 예약번호는 끝 4자리만 표시합니다.",
+      summary: "유쿠하시 인근 골프 4라운드 · 4인 · 현장 결제(카드 가능)",
+      tip: "3/23·3/24·3/26 예약 확정, 3/25 스오나다CC는 3월 티타임 오픈 대기입니다. 예약번호는 끝 4자리만 표시합니다. 그린피는 3개 골프장 모두 현장 결제이며 VISA·Mastercard·JCB 등 카드로 낼 수 있습니다.",
       source:
         "자란 골프(じゃらんゴルフ) 2026-12-05 예약 확정 메일·마이페이지 기준입니다. 이동 거리·시간은 Google Maps 운전 경로(2026-12-05 조회) 추정치입니다.",
       rounds: [
@@ -2742,7 +2764,7 @@ export const trips: Trip[] = [
           planLocal: "◎【1組4名がお得！】みんな嬉しい昼食付！",
           pricePerPerson: "JPY 8,780",
           priceTotal: "4인 JPY 35,120 · 현장 결제",
-          payment: "현장 결제 (카드 결제 없음)",
+          payment: "현장 결제 · 카드 가능 (VISA·Mastercard·JCB·AMEX·Diners)",
           bookingRef: "****4ebd",
           drive: "호텔에서 8.8km · 차 약 20분",
           cancellation:
@@ -2766,7 +2788,7 @@ export const trips: Trip[] = [
           planLocal: "＜フェアウェイ乗入可＞【平日】【昼食付・2サム保証・割増なし】",
           pricePerPerson: "JPY 8,700",
           priceTotal: "4인 JPY 34,800 · 현장 결제",
-          payment: "현장 결제 (카드 결제 없음)",
+          payment: "현장 결제 · 카드 가능 (VISA·Mastercard·JCB·AMEX 등)",
           bookingRef: "****4ec0",
           drive: "호텔에서 10.3km · 차 약 23분",
           cancellation:
@@ -2788,7 +2810,7 @@ export const trips: Trip[] = [
           plan: "오전 라운드 예정 · 점심 포함 플랜으로 예약 예정",
           pricePerPerson: "약 JPY 9,800",
           priceTotal: "2월 평일 점심 포함 참고가 · 3월 미오픈",
-          payment: "현장 결제 예정",
+          payment: "현장 결제 예정 · 카드 가능 (VISA·Mastercard·JCB·Diners 등)",
           drive: "호텔에서 19.5km · 차 약 28분",
           cancellation:
             "3월 티타임 미오픈 — 자란 골프에 12월 말~1월 초 오픈 예정 · 열리면 오전 티업으로 예약",
@@ -2808,7 +2830,7 @@ export const trips: Trip[] = [
           planLocal: "◎【1組4名がお得！】みんな嬉しい昼食付！",
           pricePerPerson: "JPY 8,780",
           priceTotal: "4인 JPY 35,120 · 현장 결제",
-          payment: "현장 결제 (카드 결제 없음)",
+          payment: "현장 결제 · 카드 가능 (VISA·Mastercard·JCB·AMEX·Diners)",
           bookingRef: "****4ec5",
           drive: "호텔에서 8.8km · 차 약 20분 · 공항까지 24km 약 29분",
           cancellation:
@@ -2867,7 +2889,7 @@ export const trips: Trip[] = [
           "카츠야마고쇼CC — 로커비 JPY 330/인이 따로 붙습니다. 정산할 때 함께 나옵니다.",
           "교토CC — 페어웨이 카트 진입 가능. 70대 일행에게 걷는 부담이 가장 적은 코스입니다.",
           "교토CC — 일본어로 소통할 수 있는 사람이 함께 있어야 합니다. 아래 일본어 카드를 활용하세요.",
-          "그린피 3건 모두 현장 결제 — 카드와 현금을 함께 준비하세요.",
+          "그린피 3건 모두 현장 결제 — 3개 골프장 모두 VISA·Mastercard·JCB 등 카드 결제가 됩니다. 자판기·로커 같은 소액만 현금으로 준비하세요.",
         ],
       },
       phrases: [
@@ -3070,13 +3092,52 @@ export const trips: Trip[] = [
           "현지 ATM 기기 수수료는 토스 수수료 면제와 별개로 나갑니다",
         ],
       },
+      cashPlan: {
+        title: "얼마를 뽑을까? — 현금 준비 금액",
+        intro:
+          "저녁 식사까지 현금만 쓴다고 가정한 금액입니다. 아래 두 경우 중 하나를 고르세요.",
+        options: [
+          {
+            id: "meals",
+            label: "경우 1",
+            headline: "식사·간식만 현금으로",
+            perPerson: "1인 약 JPY 25,000~30,000",
+            groupTotal: "4인 합계 약 JPY 100,000~120,000",
+            assumption: "골프·호텔·렌터카는 카드로 결제할 때",
+            items: [
+              "저녁 4회 — 이자카야·야키니쿠·장어 등 1끼 4,000엔 전후 = 약 16,000~20,000엔",
+              "아침·간식·자판기·소액 예비 = 약 8,000~10,000엔",
+            ],
+          },
+          {
+            id: "all-cash",
+            label: "경우 2",
+            headline: "골프·숙박세까지 전부 현금으로",
+            perPerson: "1인 약 JPY 65,000~70,000",
+            groupTotal: "4인 합계 약 JPY 260,000~280,000",
+            assumption: "카드를 쓰지 않는다고 가정할 때",
+            items: [
+              "골프 4회 — 확정 3회 26,920엔(로커비 포함) + 3/25 스오나다 예상 9,800엔 = 약 36,720엔",
+              "숙박세 800엔 (1박 200엔 × 4박)",
+              "저녁·아침·간식·예비 = 약 25,000~30,000엔",
+            ],
+            emphasis: true,
+          },
+        ],
+        tip:
+          "공항 세븐일레븐에서 1인당 필요한 만큼 한 번에 뽑으세요. 세븐은행 ATM은 1회 10만 엔까지, 토스 월 US$700 면제 한도 안이면 1인 1회 인출로 끝납니다. 4명이 각자 자기 카드로 뽑으면 면제 한도도 각자 적용됩니다.",
+        cardNote:
+          "3개 골프장 모두 VISA·Mastercard 등 카드 결제가 됩니다(자판기 등 소액만 현금 필요). 그래서 보통은 경우 1(1인 3만 엔)이면 충분합니다.",
+        carNote:
+          "렌터카 현장 결제 JPY 61,600과 보증금은 주 운전자 명의 IC칩 신용카드가 필요합니다 — 현금으로 대체할 수 없습니다.",
+      },
       toss: {
         title: "토스 체크카드, 언제까지 무료인가요?",
         limit: "월 5회 · 누적 US$700까지",
         points: [
           "매월 1일에 다시 채워집니다 — 5회 또는 누적 700달러까지 토스 수수료(1% + US$3) 면제",
           "횟수를 아끼려면 공항에서 한 번에 넉넉히 뽑으세요 — 1회 10만 엔까지 가능",
-          "이번 여행 현장 결제는 약 17만 엔 — 4명이 1인 4만~4만5천 엔씩 뽑으면 5회 안에 넉넉합니다",
+          "필요 금액은 위 '얼마를 뽑을까' 참고 — 식사만이면 1인 3만 엔, 전부 현금이면 1인 7만 엔 안팎",
           "부족하면 호텔 도보 4분 세븐일레븐에서 더 뽑으면 됩니다",
         ],
         setupTitle: "출국 전 토스 앱에서 이 3가지만",
@@ -3150,8 +3211,10 @@ export const trips: Trip[] = [
           address: "기타큐슈공항 터미널 1층 도착 로비",
           hours: "05:15~24:00",
           access: "입국장을 나오면 바로 1층 · 렌터카 카운터 전",
-          note: "도착 직후(17:30경) 렌터카를 타기 전에 여기서 한 번에 뽑으세요. 공항 ATM은 이곳 세븐은행 ATM을 쓰면 됩니다.",
+          note: "도착 직후(17:30경) 렌터카를 타기 전에 여기서 한 번에 뽑으세요. 세븐은행 ATM 1대가 터미널 개관 시간(05:15~24:00)에 맞춰 운영합니다.",
           mapsUrl: "https://maps.google.com/?cid=7807247063042319566",
+          officialUrl: "https://location.sevenbank.co.jp/sevenbank/spot/detail?code=0000004897",
+          atmCount: "1대",
           primary: true,
         },
         {
@@ -3161,22 +3224,26 @@ export const trips: Trip[] = [
           address: "4-18 Miyaichimachi, Yukuhashi (〒824-0008 福岡県行橋市宮市町4-18)",
           hours: "24시간",
           access: "호텔에서 도보 약 4분",
-          note: "호텔에서 가장 가까워 저녁·아침에 들르기 좋습니다. 24시간이라 늦은 시간에도 인출할 수 있습니다.",
+          note: "세븐은행 ATM 1대가 설치된 24시간 매장입니다. 호텔에서 가장 가까워 저녁·아침에 들르기 좋고, 늦은 시간에도 인출할 수 있습니다.",
           mapsUrl: "https://maps.google.com/?cid=17943998931911723530",
+          officialUrl: "https://location.sevenbank.co.jp/sevenbank/spot/detail?code=0000011610",
+          atmCount: "1대",
         },
         {
           id: "nishimiyaichi",
-          name: "세븐일레븐 유쿠하시역 남쪽점",
-          nameLocal: "セブンイレブン 行橋駅南店",
-          address: "2-chōme-10-15 Nishimiyaichi, Yukuhashi (〒824-0031 福岡県行橋市西宮市2-10-15)",
-          hours: "07:00~01:00",
+          name: "세븐일레븐 유쿠하시 니시미야이치점",
+          nameLocal: "セブンイレブン 行橋西宮市店",
+          address: "2-chōme-20-12 Nishimiyaichi, Yukuhashi (〒824-0031 福岡県行橋市西宮市2-20-12)",
+          hours: "24시간",
           access: "역 방면 도보 약 5분",
-          note: "역 남쪽 큰길가 매장입니다. 저녁 식사하러 역 앞에 나갔다가 들르기 좋습니다.",
-          mapsUrl: "https://maps.google.com/?cid=10668245726845862462",
+          note: "세븐은행 ATM 1대가 설치된 24시간 매장입니다. 역 서쪽 출구 쪽이라 저녁 식사하러 역 앞에 나갔다가 들르기 좋습니다.",
+          mapsUrl: "https://maps.google.com/?cid=6538609948773943052",
+          officialUrl: "https://location.sevenbank.co.jp/sevenbank/spot/detail?code=0000018738",
+          atmCount: "1대",
         },
       ],
       source:
-        "세븐은행 공식 안내(해외 발행 카드 1회 10만 엔·한국어 화면), 이온은행 수수료 공지(2026-12-16부터 건당 880엔), 토스뱅크 체크카드 혜택 안내(2026-08-11 기준), 2026-12-05 Google Maps 영업시간을 확인해 정리했습니다. 영업시간은 바뀔 수 있으니 출발 전에 다시 확인하세요.",
+        "세븐은행 공식 안내(해외 발행 카드 1회 10만 엔·한국어 화면·점포별 ATM 설치 대수), 이온은행 수수료 공지(2026-12-16부터 건당 880엔), 토스뱅크 체크카드 혜택 안내(2026-08-11 기준), 2026-12-05 Google Maps 영업시간을 확인해 정리했습니다. 영업시간은 바뀔 수 있으니 출발 전에 다시 확인하세요.",
     },
     costs: {
       prepaid: [

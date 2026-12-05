@@ -40,6 +40,9 @@ function LocationCard({ spot }: { spot: AtmLocation }) {
       <div className="flex flex-wrap items-center gap-2">
         {spot.primary ? <Badge tone="mint">도착 직후 추천</Badge> : null}
         <Badge tone="neutral">🕒 {spot.hours}</Badge>
+        {spot.atmCount ? (
+          <Badge tone="sky">세븐은행 ATM {spot.atmCount}</Badge>
+        ) : null}
         <span className="text-sm font-semibold text-slate-700">
           🚶 {spot.access}
         </span>
@@ -65,6 +68,17 @@ function LocationCard({ spot }: { spot: AtmLocation }) {
       >
         🗺️ 지도 열기
       </a>
+
+      {spot.officialUrl ? (
+        <a
+          href={spot.officialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1.5 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-mint/25 bg-mint/5 px-4 text-sm font-semibold text-mint transition-colors hover:border-mint/50"
+        >
+          세븐은행 공식 점포 정보 ↗
+        </a>
+      ) : null}
     </div>
   );
 }
@@ -99,6 +113,76 @@ export function AtmSection({ guide }: { guide: AtmGuide }) {
         </p>
         <p className="mt-1 text-sm font-semibold leading-relaxed text-amber">
           {guide.rule.detail}
+        </p>
+      </div>
+
+      {/* 얼마를 뽑을까 */}
+      <div className="border-b border-line p-5">
+        <h4 className="text-lg font-bold text-slate-900">
+          {guide.cashPlan.title}
+        </h4>
+        <p className="mt-1 text-sm leading-relaxed text-slate-600">
+          {guide.cashPlan.intro}
+        </p>
+
+        <p className="mt-3 rounded-xl border border-mint/25 bg-mint/5 px-4 py-3 text-sm font-semibold leading-relaxed text-slate-800">
+          💳 {guide.cashPlan.cardNote}
+        </p>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {guide.cashPlan.options.map((option) => (
+            <div
+              key={option.id}
+              className={`rounded-xl px-4 py-4 ${
+                option.emphasis
+                  ? "border-2 border-mint/40 bg-mint/5"
+                  : "border border-line bg-panel-2"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Badge tone={option.emphasis ? "mint" : "neutral"}>
+                  {option.label}
+                </Badge>
+                {option.emphasis ? (
+                  <span className="text-[11px] font-semibold text-mint">
+                    카드 미사용 가정
+                  </span>
+                ) : null}
+              </div>
+
+              <p className="mt-2 text-base font-bold text-slate-900">
+                {option.headline}
+              </p>
+              <p className="mt-2 text-xl font-bold leading-snug text-slate-900">
+                {option.perPerson}
+              </p>
+              <p className="mt-1 font-mono text-sm font-bold text-mint">
+                {option.groupTotal}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                {option.assumption}
+              </p>
+
+              <ul className="mt-2.5 space-y-1.5 border-t border-line pt-2.5">
+                {option.items.map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-2 text-sm leading-relaxed text-slate-700"
+                  >
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-3 rounded-xl border border-mint/25 bg-mint/5 px-4 py-3 text-sm font-semibold leading-relaxed text-slate-800">
+          💡 {guide.cashPlan.tip}
+        </p>
+        <p className="mt-2 rounded-xl border border-amber/25 bg-amber/5 px-4 py-3 text-sm leading-relaxed text-slate-700">
+          💳 {guide.cashPlan.carNote}
         </p>
       </div>
 
