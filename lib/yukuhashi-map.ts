@@ -245,6 +245,19 @@ export const YUKUHASHI_LOCATION_MAP: TripLocationMap = {
       datesLabel: "3/25",
       tone: "mint",
     },
+    {
+      id: "katsuyama-airport",
+      fromIcon: "⛳",
+      fromName: "카츠야마고쇼CC",
+      toIcon: "✈️",
+      toName: "기타큐슈공항",
+      distanceLabel: "25.6km",
+      timeLabel: "약 40분",
+      roadLabel:
+        "무료 일반도로 · 국도 201호선 → 県道254호선 → 県道245호선 경유 (통행료 없음)",
+      datesLabel: "3/26 반납",
+      tone: "sky",
+    },
   ],
   golfCourses: YUKUHASHI_GOLF_MAPS,
   source:
