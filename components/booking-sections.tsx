@@ -300,28 +300,6 @@ export function RentalGuideSection({ guide }: { guide: RentalGuide }) {
         </p>
       </div>
 
-      <div className="border-b border-line px-5 py-4 sm:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          카운터에 들고 갈 것 — 이 3가지
-        </p>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-3">
-          {guide.mustBring.map((item) => (
-            <li
-              key={item.label}
-              className="rounded-xl border-2 border-mint/25 bg-mint/5 px-3.5 py-3"
-            >
-              <span className="text-lg">{item.icon}</span>
-              <p className="mt-1 text-sm font-bold leading-snug text-slate-900">
-                {item.label}
-              </p>
-              {item.detail ? (
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{item.detail}</p>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </div>
-
       <ol className="space-y-3 p-5 sm:p-6">
         {guide.steps.map((step) => (
           <li

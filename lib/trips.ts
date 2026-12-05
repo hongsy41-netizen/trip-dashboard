@@ -222,7 +222,6 @@ export type RentalGuideStep = {
 export type RentalGuide = {
   title: string;
   intro: string;
-  mustBring: { icon: string; label: string; detail?: string }[];
   steps: RentalGuideStep[];
   cautions: string[];
   checkin?: {
@@ -2793,19 +2792,6 @@ export const trips: Trip[] = [
         title: "버젯 렌터카 타고 나오기 — 이 순서대로만 하시면 됩니다",
         intro:
           "공항 1층 도착 로비 오른쪽에 버젯 전용 카운터가 있어 셔틀버스를 타지 않고 걸어서 바로 차를 받습니다. 카운터에서 서류 3가지를 내고 55,800엔만 확인하시면 끝이고, 3/26(금) 15:30까지 만땅 주유해서 같은 곳에 돌려주시면 됩니다.",
-        mustBring: [
-          { icon: "🛂", label: "여권 원본", detail: "주 운전자 것" },
-          {
-            icon: "🪪",
-            label: "한국 운전면허증 + 국제운전면허증",
-            detail: "두 개를 같이",
-          },
-          {
-            icon: "💳",
-            label: "운전자 명의 IC칩 신용카드",
-            detail: "유니온페이 안 됨",
-          },
-        ],
         steps: [
           {
             no: "1",
@@ -2826,6 +2812,7 @@ export const trips: Trip[] = [
             detail:
               "예약 확인을 말하고 준비물 3가지를 냅니다. 결제할 때 쿠폰을 쓰고 있다고 꼭 말하고, 화면의 금액이 55,800엔인지 확인합니다.",
             points: [
+              "창구에 내는 3가지 — ① 여권 원본 ② 한국 운전면허증 + 국제운전면허증 ③ 주 운전자 명의 IC칩 신용카드",
               "예약 번호는 끝 4자리 ****QKI7 — 주 운전자 본인이 서면 됩니다",
               "기본 64,200엔에서 자란 쿠폰 8,400엔을 뺀 금액이 55,800엔입니다",
               "면책보상(CDW) + NOC까지 이미 들어 있어 추가 보험은 가입하지 않습니다 — 권해도 사양하세요",
