@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge, Card } from "@/components/ui";
-import type { CostSummary, LodgingInfo, RentalCar } from "@/lib/trips";
+import type { CostSummary, LodgingInfo, RentalCar, RentalGuide } from "@/lib/trips";
 
 function Fact({
   label,
@@ -274,6 +274,167 @@ export function RentalCarSection({ car }: { car: RentalCar }) {
           ))}
         </ol>
       </div>
+    </Card>
+  );
+}
+
+export function RentalGuideSection({ guide }: { guide: RentalGuide }) {
+  return (
+    <Card className="overflow-hidden">
+      <div className="border-b border-line bg-panel-2/60 px-5 py-4 sm:px-6">
+        <div className="flex items-start gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white text-xl">
+            📋
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint">
+              How to rent
+            </p>
+            <h3 className="mt-0.5 text-lg font-bold leading-snug text-slate-900">
+              {guide.title}
+            </h3>
+          </div>
+        </div>
+        <p className="mt-3 rounded-xl border border-line bg-white px-4 py-3 text-sm leading-relaxed text-slate-700">
+          {guide.intro}
+        </p>
+      </div>
+
+      <div className="border-b border-line px-5 py-4 sm:px-6">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          카운터에 들고 갈 것 — 이 3가지
+        </p>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-3">
+          {guide.mustBring.map((item) => (
+            <li
+              key={item.label}
+              className="rounded-xl border-2 border-mint/25 bg-mint/5 px-3.5 py-3"
+            >
+              <span className="text-lg">{item.icon}</span>
+              <p className="mt-1 text-sm font-bold leading-snug text-slate-900">
+                {item.label}
+              </p>
+              {item.detail ? (
+                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{item.detail}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <ol className="space-y-3 p-5 sm:p-6">
+        {guide.steps.map((step) => (
+          <li
+            key={step.no}
+            className="rounded-xl border border-line bg-panel-2/50 px-4 py-4 sm:px-5"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-mint text-lg font-bold text-white">
+                {step.no}
+              </span>
+              <div className="min-w-0 flex-1">
+                {step.when ? (
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-sky">
+                    {step.when}
+                  </p>
+                ) : null}
+                <h4 className="mt-0.5 text-lg font-bold leading-snug text-slate-900">
+                  {step.title}
+                </h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{step.detail}</p>
+
+                {step.points?.length ? (
+                  <ul className="mt-3 space-y-2 border-t border-line pt-3">
+                    {step.points.map((point) => (
+                      <li
+                        key={point}
+                        className="flex gap-2 text-sm leading-relaxed text-slate-700"
+                      >
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-mint" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                {step.phrase ? (
+                  <div className="mt-3 rounded-xl border-2 border-sky/30 bg-white px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      카운터에서 이대로 보여 주세요
+                    </p>
+                    <p className="mt-1 text-xl font-bold leading-snug text-slate-900" lang="ja">
+                      「{step.phrase.jp}」
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-sky">
+                      {step.phrase.ko}
+                    </p>
+                  </div>
+                ) : null}
+
+                {step.emphasis ? (
+                  <div className="mt-3 flex flex-wrap items-end justify-between gap-2 rounded-xl border border-amber/30 bg-amber/5 px-4 py-3">
+                    <p className="text-sm font-semibold text-slate-700">
+                      {step.emphasis.label}
+                    </p>
+                    <p className="font-mono text-2xl font-bold text-slate-900">
+                      {step.emphasis.value}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {guide.checkin ? (
+        <div className="border-t border-line px-5 py-4 sm:px-6">
+          <div className="rounded-xl border border-sky/25 bg-sky/5 px-4 py-3.5">
+            <p className="text-sm font-bold text-slate-900">{guide.checkin.title}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+              {guide.checkin.note}
+            </p>
+            <ul className="mt-2 space-y-1.5">
+              {guide.checkin.points.map((point) => (
+                <li
+                  key={point}
+                  className="flex gap-2 text-sm leading-relaxed text-slate-700"
+                >
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={guide.checkin.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky/40 hover:text-sky"
+            >
+              🔗 {guide.checkin.urlLabel}
+            </a>
+          </div>
+        </div>
+      ) : null}
+
+      {guide.cautions.length ? (
+        <div className="border-t border-line px-5 py-4 sm:px-6">
+          <ul className="space-y-2 rounded-xl border border-amber/25 bg-amber/5 px-4 py-3">
+            {guide.cautions.map((caution) => (
+              <li key={caution} className="flex gap-2 text-sm leading-relaxed text-slate-700">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
+                <span>{caution}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {guide.source ? (
+        <p className="border-t border-line bg-panel-2/40 px-5 py-3 text-[11px] leading-relaxed text-slate-500">
+          {guide.source}
+        </p>
+      ) : null}
     </Card>
   );
 }

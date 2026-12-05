@@ -13,6 +13,7 @@ import { AtmSection } from "@/components/atm-section";
 import {
   LodgingSection,
   RentalCarSection,
+  RentalGuideSection,
   CostSection,
 } from "@/components/booking-sections";
 import {
@@ -353,6 +354,12 @@ export default async function TripDetailPage({
       {trip.car ? (
         <div className="mt-5" id="car">
           <RentalCarSection car={trip.car} />
+        </div>
+      ) : null}
+
+      {trip.car?.guide ? (
+        <div className="mt-5" id="car-guide">
+          <RentalGuideSection guide={trip.car.guide} />
         </div>
       ) : null}
 
