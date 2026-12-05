@@ -6,6 +6,7 @@ import type { ChecklistCategory, ChecklistItem } from "@/lib/trips";
 const CATEGORIES: ChecklistCategory[] = [
   "서류",
   "운전",
+  "골프",
   "장비",
   "건강",
   "결제",
@@ -15,6 +16,7 @@ const CATEGORIES: ChecklistCategory[] = [
 const CATEGORY_HINT: Record<ChecklistCategory, string> = {
   서류: "여권·입국카드·예약",
   운전: "면허·카드·보험",
+  골프: "그린피·로커·적재",
   장비: "어댑터·충전·수하물",
   건강: "겉옷·상비약",
   결제: "현장 결제·현금",

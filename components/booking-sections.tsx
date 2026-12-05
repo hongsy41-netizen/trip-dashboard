@@ -45,16 +45,43 @@ export function LodgingSection({ lodging }: { lodging: LodgingInfo }) {
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-[0.18em] text-mint">Stay</p>
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold text-slate-900">{lodging.name}</h3>
-              {lodging.nameLocal ? (
-                <span className="text-xs text-slate-500">{lodging.nameLocal}</span>
-              ) : null}
+              <h3 className="text-xl font-bold text-slate-900">{lodging.name}</h3>
               {lodging.bookingRef ? (
                 <Badge tone="neutral">예약 {lodging.bookingRef}</Badge>
               ) : null}
             </div>
+            {lodging.nameLocal ? (
+              <p className="mt-1 text-base font-semibold text-slate-700" lang="ja">
+                <span className="mr-1.5 text-[11px] font-medium text-slate-500">
+                  내비·표지판용
+                </span>
+                {lodging.nameLocal}
+              </p>
+            ) : null}
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {lodging.mapQuery ? (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    lodging.mapQuery,
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-mint/40 hover:text-mint"
+                >
+                  🗺️ 지도 열기
+                </a>
+              ) : null}
+              {lodging.phone ? (
+                <a
+                  href={`tel:${lodging.phone.replace(/[^\d+]/g, "")}`}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-mint/40 hover:text-mint"
+                >
+                  📞 {lodging.phone}
+                </a>
+              ) : null}
+            </div>
             {lodging.access ? (
-              <p className="mt-1 text-[11px] text-slate-500">{lodging.access}</p>
+              <p className="mt-2 text-sm text-slate-500">{lodging.access}</p>
             ) : null}
           </div>
         </div>
@@ -117,7 +144,7 @@ export function RentalCarSection({ car }: { car: RentalCar }) {
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-[0.18em] text-mint">Rental car</p>
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold text-slate-900">{car.carClass}</h3>
+              <h3 className="text-xl font-bold text-slate-900">{car.carClass}</h3>
               <span className="text-xs text-slate-500">{car.company}</span>
               {car.bookingRef ? (
                 <Badge tone="neutral">예약 {car.bookingRef}</Badge>
@@ -134,7 +161,7 @@ export function RentalCarSection({ car }: { car: RentalCar }) {
       <div className="grid gap-2.5 p-5 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
         <div className="rounded-xl border border-mint/25 bg-mint/8 px-3.5 py-3">
           <p className="text-[11px] uppercase tracking-wider text-mint">인수</p>
-          <p className="mt-1 font-mono text-sm font-semibold text-slate-900">{car.pickup}</p>
+          <p className="mt-1 font-mono text-lg font-bold text-slate-900">{car.pickup}</p>
           <p className="mt-0.5 text-[11px] text-slate-500">{car.branch.name}</p>
         </div>
         <div className="hidden justify-center text-slate-300 sm:flex" aria-hidden="true">
@@ -142,7 +169,7 @@ export function RentalCarSection({ car }: { car: RentalCar }) {
         </div>
         <div className="rounded-xl border border-sky/25 bg-sky/8 px-3.5 py-3">
           <p className="text-[11px] uppercase tracking-wider text-sky">반납</p>
-          <p className="mt-1 font-mono text-sm font-semibold text-slate-900">{car.dropoff}</p>
+          <p className="mt-1 font-mono text-lg font-bold text-slate-900">{car.dropoff}</p>
           <p className="mt-0.5 text-[11px] text-slate-500">{car.branch.name}</p>
         </div>
       </div>

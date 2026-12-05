@@ -7,6 +7,7 @@ import { Countdown } from "@/components/countdown";
 import { Checklist } from "@/components/checklist";
 import { RunningSection } from "@/components/running-section";
 import { FoodSection } from "@/components/food-section";
+import { GolfSection, GolfGuideSection, GolfMorningTips, GolfPhraseSection } from "@/components/golf-section";
 import {
   LodgingSection,
   RentalCarSection,
@@ -160,7 +161,7 @@ export default async function TripDetailPage({
   );
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pb-10 pt-8 sm:px-8 sm:pt-12">
+    <main className="trip-readable mx-auto w-full max-w-6xl px-5 pb-10 pt-8 sm:px-8 sm:pt-12">
       <Link
         href="/trips"
         className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-900"
@@ -228,6 +229,45 @@ export default async function TripDetailPage({
               hint={`${trip.timeline.length}일 구성`}
             />
           </div>
+
+          {trip.golf ? (
+            <div className="mt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mint">
+                골프 티오프 한눈에
+              </p>
+              <div className="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                {trip.golf.rounds.map((round) => (
+                  <div
+                    key={`${round.date}-${round.teeTime}`}
+                    className="rounded-xl border border-line bg-white px-3 py-2.5"
+                  >
+                    <p className="text-[11px] font-semibold text-slate-500">
+                      {formatKoreanDate(round.date)}
+                    </p>
+                    <p className="mt-0.5 font-mono text-xl font-bold text-slate-900">
+                      {round.teeTime}
+                    </p>
+                    <p className="text-sm font-semibold leading-snug text-slate-700">
+                      {round.course}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      {round.status === "pending"
+                        ? "오픈 대기"
+                        : `${round.start} · 4인`}
+                    </p>
+                  </div>
+                ))}
+                <div className="rounded-xl border border-line bg-white px-3 py-2.5">
+                  <p className="text-[11px] font-semibold text-slate-500">3월 26일 (금)</p>
+                  <p className="mt-0.5 font-mono text-xl font-bold text-slate-900">15:30</p>
+                  <p className="text-sm font-semibold leading-snug text-slate-700">
+                    렌터카 반납
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">18:30 귀국편</p>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
       </Card>
 
@@ -311,6 +351,31 @@ export default async function TripDetailPage({
       {trip.car ? (
         <div className="mt-5" id="car">
           <RentalCarSection car={trip.car} />
+        </div>
+      ) : null}
+
+      {/* Golf */}
+      {trip.golf ? (
+        <div className="mt-5" id="golf">
+          <GolfSection plan={trip.golf} />
+        </div>
+      ) : null}
+
+      {trip.golf?.guide ? (
+        <div className="mt-5" id="golf-guide">
+          <GolfGuideSection guide={trip.golf.guide} />
+        </div>
+      ) : null}
+
+      {trip.golf?.phrases ? (
+        <div className="mt-5" id="golf-phrases">
+          <GolfPhraseSection phrases={trip.golf.phrases} />
+        </div>
+      ) : null}
+
+      {trip.golf?.morningTips ? (
+        <div className="mt-5">
+          <GolfMorningTips tips={trip.golf.morningTips} />
         </div>
       ) : null}
 
@@ -485,6 +550,27 @@ export default async function TripDetailPage({
                   </span>
                   {day.draft ? <Badge tone="amber">DRAFT</Badge> : null}
                 </div>
+
+                {day.notice ? (
+                  <div className="mt-3 rounded-xl border border-amber/30 bg-amber/5 px-4 py-3.5">
+                    <p className="text-base font-bold text-slate-900">
+                      {day.notice.title}
+                    </p>
+                    <ol className="mt-2.5 space-y-2">
+                      {day.notice.items.map((item, index) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
+                        >
+                          <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white font-mono text-[11px] font-bold text-amber">
+                            {index + 1}
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ) : null}
 
                 <ol className="mt-3 space-y-0">
                   {day.items.map((item, index) => {

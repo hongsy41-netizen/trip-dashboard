@@ -98,3 +98,78 @@ html::-webkit-scrollbar-thumb {
 .leaflet-container .leaflet-bar a {
   color: #334155;
 }
+
+/* 70대 일행용 — 여행 상세 큰 글씨·진한 대비 */
+.trip-readable {
+  font-size: 17px;
+}
+
+.trip-readable .text-\[10px\] {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.trip-readable .text-\[11px\] {
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.trip-readable .text-xs {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.trip-readable .text-sm {
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.trip-readable .text-base {
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.trip-readable .text-lg {
+  font-size: 22px;
+  line-height: 1.45;
+}
+
+.trip-readable .text-xl {
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.trip-readable .text-2xl {
+  font-size: 28px;
+  line-height: 1.35;
+}
+
+.trip-readable .text-3xl {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.trip-readable .text-4xl {
+  font-size: 40px;
+}
+
+.trip-readable .text-5xl {
+  font-size: 50px;
+}
+
+/* 작고 흐린 회색 글씨를 진하게 — 70대 가독성 */
+.trip-readable .text-slate-400 {
+  color: #475569;
+}
+
+.trip-readable .text-slate-500 {
+  color: #3f4d63;
+}
+
+.trip-readable .text-slate-600 {
+  color: #2b3a50;
+}
+
+.trip-readable .text-slate-700 {
+  color: #1f2937;
+}

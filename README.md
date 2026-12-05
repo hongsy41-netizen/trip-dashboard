@@ -61,7 +61,7 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
   weather: { headline, source, days[], alerts[] },
   places: [{ role: "hotel" | "partner" | "airport" | "station" | "food", ... }],
   timeline: [{ date, label, draft?, items[] }],
-  checklist: [{ id, label, detail?, category: "서류" | "장비" | "건강" | "업무" }],
+  checklist: [{ id, label, detail?, category: "서류" | "운전" | "골프" | "장비" | "건강" | "결제" | "업무" }],
   notes: [{ title, icon, items[] }],
   links: [{ label, href, note? }],
   running: {                    // 선택 항목
@@ -99,6 +99,12 @@ car: { company, bookingRef?, carClass, transmission?, seats?, luggageNote?,
 costs: { prepaid: [{ label, amount, note? }], onsite: [{ label, amount, note? }],
          prepaidTotal, onsiteTotal, grandTotal, perPerson,
          excluded[], source },
+golf: {                       // 선택 항목
+  summary, tip, source,
+  rounds: [{ date, course, courseLocal?, addressLocal?, teeTime, start?: "OUT" | "IN",
+             plan, planLocal?, pricePerPerson, priceTotal?, payment, bookingRef?,
+             drive?, cancellation, notes?[], mapQuery?, status?: "confirmed" | "pending" }],
+},
 ```
 
 낮은 비용·환불 조건처럼 돈이 걸린 값은 확정 메일 기준으로 적고, 엔화를 원화로
@@ -141,7 +147,7 @@ costs: { prepaid: [{ label, amount, note? }], onsite: [{ label, amount, note? }]
 app/
   page.tsx                 대시보드 (다음 여행·출장 요약)
   trips/page.tsx           여행·출장 목록
-  trips/[slug]/page.tsx    상세 (항공·숙소·렌터카·비용·날씨·위치·맛집·러닝·일정)
+  trips/[slug]/page.tsx    상세 (항공·숙소·렌터카·골프·비용·날씨·위치·맛집·러닝·일정)
 components/
   ui.tsx                   Card / SectionTitle / Badge / Stat
   countdown.tsx            D-day 계산 (클라이언트)
@@ -152,6 +158,7 @@ components/
   food-map.tsx             맛집 지도 (Leaflet, 클라이언트)
   food-section.tsx         맛집 섹션 (지도 + 메뉴/가격 카드)
   booking-sections.tsx     숙소·렌터카·비용 정산 섹션
+  golf-section.tsx         골프 라운드 섹션 (티오프·요금·취소 조건)
   elevation-profile.tsx    고저도 SVG 차트
 lib/trips.ts               여행·출장 데이터 + 타입
 scripts/deploy.ps1         gh-pages 배포 스크립트 (Windows)
